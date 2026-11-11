@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/site/ProductCard";
 import { useI18n } from "@/lib/i18n";
 import { FIXED_PRICE_AED } from "@/lib/pricing";
+import horseRiderHero from "@/assets/enduro-horse-rider-hero.jpg.asset.json";
 import {
-  HERO_IMG,
   LIFESTYLE,
   PHOTOCHROMIC_IMG,
   productsQuery,
@@ -28,6 +28,8 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "Performance sports sunglasses made for riders. AED 130 per pair.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Home,
@@ -53,16 +55,27 @@ function Home() {
 
   return (
     <>
-      <section className="relative h-[88svh] min-h-[560px] overflow-hidden bg-ink">
-        <img
-          src={HERO_IMG}
-          alt="ENDURO sports sunglasses"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+      <section className="relative isolate h-[88svh] min-h-[560px] overflow-hidden bg-ink">
+        <div className="hero-fade-in absolute inset-0 motion-reduce:animate-none">
+          <img
+            src={horseRiderHero.url}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 hidden h-full w-full scale-110 object-cover blur-2xl md:block"
+          />
+          <img
+            src={horseRiderHero.url}
+            alt="Endurance rider wearing sports sunglasses beside a brown horse"
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover object-[50%_42%] md:object-contain md:object-right"
+          />
+        </div>
         <div className="absolute inset-0 bg-hero-fade" />
-        <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-16 md:px-8 md:pb-24">
+        <div className="absolute inset-0 hidden bg-hero-side md:block" />
+        <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-12 md:px-8 md:pb-20">
           <p className="eyebrow fade-up text-ink-foreground/80">ENDURO.AE</p>
-          <h1 className="fade-up mt-4 text-6xl leading-[0.9] text-ink-foreground md:text-[9rem]">
+          <h1 className="fade-up mt-4 max-w-4xl text-6xl leading-[0.9] text-ink-foreground md:text-8xl lg:text-[8rem]">
             {t("hero_title")}
           </h1>
           <p className="fade-up mt-6 max-w-md text-lg text-ink-foreground/85">{t("hero_sub")}</p>
@@ -73,15 +86,7 @@ function Home() {
               variant="secondary"
               className="rounded-none px-8 uppercase tracking-widest"
             >
-              <Link to="/shop">{t("shop_now")}</Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="rounded-none border-ink-foreground bg-transparent px-8 uppercase tracking-widest text-ink-foreground hover:bg-ink-foreground hover:text-ink"
-            >
-              <a href="#collection">{t("explore")}</a>
+              <a href="#collection">{t("shop_now")}</a>
             </Button>
           </div>
         </div>
