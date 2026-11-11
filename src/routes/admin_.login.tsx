@@ -16,7 +16,7 @@ export const Route = createFileRoute("/admin_/login")({
 
 function Login() {
   const nav = useNavigate();
-  const [email, setEmail] = useState("");
+  const [id, setId] = useState("");
   const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
   const [noAdmin, setNoAdmin] = useState(false);
@@ -36,6 +36,7 @@ function Login() {
   };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const email = toLoginEmail(id);
     setBusy(true);
     try {
       if (mode === "up") {
@@ -73,14 +74,8 @@ function Login() {
         </h1>
         <div className="mt-8 grid gap-4">
           <div className="grid gap-2">
-            <Label htmlFor="e">Email</Label>
-            <Input
-              id="e"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
+            <Label htmlFor="e">Phone or email</Label>
+            <Input id="e" type="text" required value={id} onChange={(e) => setId(e.target.value)} />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="p">Password</Label>
@@ -112,4 +107,15 @@ function Login() {
       </form>
     </div>
   );
+}
+
+/** Owner can sign in with a UAE mobile number; it maps to an internal login address. */
+function toLoginEmail(v: string) {
+  const t = v.trim();
+  if (t.includes("@")) return t;
+  let d = t.replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("0")) d = d.slice(1);
+  if (!d.startsWith("971")) d = "971" + d;
+  return `${d}@admin.enduro.ae`;
 }
