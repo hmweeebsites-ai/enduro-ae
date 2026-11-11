@@ -41,8 +41,8 @@ function Contact() {
     {
       icon: Instagram,
       label: "Instagram",
-      value: "@enduro.ae",
-      href: s?.instagram_url || "https://www.instagram.com/enduro.ae/",
+      value: "@enduro.aee",
+      href: s?.instagram_url || "https://www.instagram.com/enduro.aee/",
     },
   ].filter(Boolean) as { icon: typeof Phone; label: string; value: string; href: string }[];
   return (

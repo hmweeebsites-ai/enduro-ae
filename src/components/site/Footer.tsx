@@ -17,12 +17,12 @@ export function Footer() {
           <p className="mt-2 font-display text-xl text-sand">BORN TO RIDE</p>
           <p className="mt-4 max-w-sm text-sm opacity-70">{t("footer_tag")}</p>
           <a
-            href={s?.instagram_url || "https://www.instagram.com/enduro.ae/"}
+            href={s?.instagram_url || "https://www.instagram.com/enduro.aee/"}
             target="_blank"
             rel="noreferrer"
             className="mt-6 inline-flex items-center gap-2 text-sm opacity-80 hover:opacity-100"
           >
-            <Instagram className="h-4 w-4" /> @enduro.ae
+            <Instagram className="h-4 w-4" /> @enduro.aee
           </a>
         </div>
         <div className="flex flex-col gap-3 text-sm opacity-80">

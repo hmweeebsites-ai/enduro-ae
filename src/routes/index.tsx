@@ -200,7 +200,7 @@ function Home() {
           <h2 className="text-4xl uppercase md:text-6xl">{t("insta_title")}</h2>
           <Button asChild className="rounded-none uppercase tracking-widest">
             <a
-              href={s?.instagram_url || "https://www.instagram.com/enduro.ae/"}
+              href={s?.instagram_url || "https://www.instagram.com/enduro.aee/"}
               target="_blank"
               rel="noreferrer"
             >
@@ -212,7 +212,7 @@ function Home() {
           {insta.slice(0, 8).map((u, i) => (
             <a
               key={i}
-              href={s?.instagram_url || "https://www.instagram.com/enduro.ae/"}
+              href={s?.instagram_url || "https://www.instagram.com/enduro.aee/"}
               target="_blank"
               rel="noreferrer"
               className="group overflow-hidden"
