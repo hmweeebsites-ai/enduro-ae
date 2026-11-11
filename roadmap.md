@@ -5,3 +5,4 @@
 - [x] Fixed price AED 130 everywhere
 - [ ] Ziina prepared but inactive until API credentials (blocked: credentials)
 - [ ] No videos found in uploads yet (blocked: user upload)
+- [x] English only (Arabic removed per owner)

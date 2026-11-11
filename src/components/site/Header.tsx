@@ -7,7 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { settingsQuery } from "@/lib/store";
 
 export function Header() {
-  const { t, lang, setLang, pick } = useI18n();
+  const { t, pick } = useI18n();
   const { count } = useCart();
   const [open, setOpen] = useState(false);
   const { data: s } = useQuery(settingsQuery);
@@ -46,13 +46,6 @@ export function Header() {
             ))}
           </nav>
           <div className="flex items-center gap-4">
-            <button
-              onClick={() => setLang(lang === "en" ? "ar" : "en")}
-              className="text-sm font-semibold"
-              aria-label="Switch language"
-            >
-              {lang === "en" ? "عربي" : "EN"}
-            </button>
             <Link to="/cart" className="relative" aria-label={t("cart")}>
               <ShoppingBag className="h-5 w-5" />
               {count > 0 && (

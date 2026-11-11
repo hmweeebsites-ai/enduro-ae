@@ -131,10 +131,6 @@ const I18n = createContext<Ctx | null>(null);
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
   useEffect(() => {
-    const s = localStorage.getItem("enduro-lang");
-    if (s === "ar" || s === "en") setLangState(s);
-  }, []);
-  useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
