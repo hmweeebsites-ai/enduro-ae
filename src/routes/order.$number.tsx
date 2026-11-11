@@ -1,0 +1,128 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { CheckCircle2, MessageCircle } from "lucide-react";
+import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { EMIRATE_AR, PAYMENT_LABELS, STATUS_LABELS, useI18n } from "@/lib/i18n";
+import { getOrderByToken, refreshZiinaStatus } from "@/lib/orders.functions";
+import { formatAED } from "@/lib/pricing";
+import { settingsQuery, waLink } from "@/lib/store";
+
+export const Route = createFileRoute("/order/$number")({
+  validateSearch: (s: Record<string, unknown>) => ({ t: typeof s["t"] === "string" ? s["t"] : "" }),
+  head: () => ({
+    meta: [
+      { title: "Order confirmation — ENDURO.AE" },
+      { name: "description", content: "Your ENDURO.AE order confirmation." },
+      { name: "robots", content: "noindex" },
+      { property: "og:title", content: "Order confirmation — ENDURO.AE" },
+      { property: "og:description", content: "Your ENDURO.AE order." },
+    ],
+  }),
+  component: Confirmation,
+});
+
+function Confirmation() {
+  const { number } = Route.useParams();
+  const { t: token } = Route.useSearch();
+  const { t, lang } = useI18n();
+  const get = useServerFn(getOrderByToken);
+  const refresh = useServerFn(refreshZiinaStatus);
+  const { data: s } = useQuery(settingsQuery);
+  const q = useQuery({
+    queryKey: ["order", number, token],
+    queryFn: () => get({ data: { orderNumber: number, token } }),
+    enabled: !!token,
+  });
+  const o = q.data;
+  useEffect(() => {
+    if (o?.payment_method === "ziina" && o.payment_status === "pending")
+      refresh({ data: { orderNumber: number, token } }).then(() => q.refetch());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [o?.payment_status]);
+
+  if (q.isLoading) return <div className="mx-auto my-20 h-96 max-w-2xl animate-pulse bg-muted" />;
+  if (!o)
+    return (
+      <div className="py-32 text-center">
+        <p>{t("not_found")}</p>
+        <Link to="/track" className="underline">
+          {t("nav_track")}
+        </Link>
+      </div>
+    );
+
+  const L = (m: Record<string, [string, string]>, k: string) => m[k]?.[lang === "ar" ? 1 : 0] ?? k;
+  const msg = `ENDURO.AE order ${o.order_number}\n${o.order_items.map((i) => `${i.quantity} × ${i.product_name}${i.variant_name ? ` (${i.variant_name})` : ""}`).join("\n")}\nTotal: AED ${o.total}\n${o.customer_name} — ${o.area}, ${o.emirate}`;
+  const wa = s?.whatsapp_number ? waLink(s.whatsapp_number, msg) : "";
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-16 md:px-8">
+      <CheckCircle2 className="h-12 w-12 text-success" />
+      <h1 className="mt-6 text-4xl uppercase md:text-5xl">{t("thanks")}</h1>
+      <p className="mt-4 text-muted-foreground">
+        {t("order_number")}:{" "}
+        <span className="font-bold text-foreground" dir="ltr">
+          {o.order_number}
+        </span>
+      </p>
+      <div className="mt-2 flex flex-wrap gap-4 text-sm">
+        <span>
+          {t("status")}: <b>{L(STATUS_LABELS, o.status)}</b>
+        </span>
+        <span>
+          {t("payment_status")}: <b>{L(PAYMENT_LABELS, o.payment_status)}</b> ·{" "}
+          {o.payment_method === "cod" ? t("cod") : "Ziina"}
+        </span>
+      </div>
+      {o.payment_method === "ziina" && o.payment_status !== "paid" && (
+        <p className="mt-4 bg-secondary p-4 text-sm">{t("pay_pending")}</p>
+      )}
+      <ul className="mt-10 divide-y divide-border border-y border-border">
+        {o.order_items.map((i, k) => (
+          <li key={k} className="flex items-center gap-4 py-4 text-sm">
+            {i.image_url && <img src={i.image_url} alt="" className="h-14 w-16 object-cover" />}
+            <div className="flex-1">
+              <p className="font-semibold">{i.product_name}</p>
+              {i.variant_name && <p className="text-muted-foreground">{i.variant_name}</p>}
+              <p className="text-muted-foreground">
+                {i.quantity} × {formatAED(Number(i.unit_price), lang)}
+              </p>
+            </div>
+            <span>{formatAED(Number(i.unit_price) * i.quantity, lang)}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-6 grid gap-2 text-sm">
+        <div className="flex justify-between">
+          <span>{t("subtotal")}</span>
+          <span>{formatAED(Number(o.subtotal), lang)}</span>
+        </div>
+        <div className="flex justify-between">
+          <span>{t("delivery")}</span>
+          <span>{formatAED(Number(o.delivery_fee), lang)}</span>
+        </div>
+        <div className="flex justify-between text-lg font-bold">
+          <span>{t("total")}</span>
+          <span>{formatAED(Number(o.total), lang)}</span>
+        </div>
+        <p className="mt-4 text-muted-foreground">
+          {o.address}, {o.area}, {lang === "ar" ? (EMIRATE_AR[o.emirate] ?? o.emirate) : o.emirate}
+        </p>
+      </div>
+      <div className="mt-10 flex flex-wrap gap-3">
+        {wa && (
+          <Button asChild className="rounded-none uppercase tracking-widest">
+            <a href={wa} target="_blank" rel="noreferrer">
+              <MessageCircle className="h-4 w-4" /> {t("whatsapp_us")}
+            </a>
+          </Button>
+        )}
+        <Button asChild variant="outline" className="rounded-none uppercase tracking-widest">
+          <Link to="/shop">{t("continue_shopping")}</Link>
+        </Button>
+      </div>
+    </div>
+  );
+}

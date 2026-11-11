@@ -1,0 +1,417 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowDown, ArrowUp, Film, RefreshCw, Trash2, Upload } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
+import type { Product } from "@/lib/store";
+
+export const Route = createFileRoute("/admin/products/$id")({ component: EditProduct });
+
+const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
+async function uploadMedia(file: File) {
+  const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
+  const path = `${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage
+    .from("product-media")
+    .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+  if (error) throw error;
+  const { data, error: e2 } = await supabase.storage
+    .from("product-media")
+    .createSignedUrl(path, TEN_YEARS);
+  if (e2 || !data) throw e2 ?? new Error("Upload failed");
+  return { url: data.signedUrl, kind: file.type.startsWith("video/") ? "video" : "image" };
+}
+
+const empty = {
+  slug: "",
+  name_en: "",
+  name_ar: "",
+  description_en: "",
+  description_ar: "",
+  is_featured: false,
+  is_published: true,
+  in_stock: true,
+  sort_order: 100,
+};
+
+function EditProduct() {
+  const { id } = Route.useParams();
+  const isNew = id === "new";
+  const nav = useNavigate();
+  const qc = useQueryClient();
+  const { data: p, refetch } = useQuery({
+    queryKey: ["admin", "product", id],
+    enabled: !isNew,
+    queryFn: async () =>
+      (
+        await supabase
+          .from("products")
+          .select("*, product_images(*), product_variants(*)")
+          .eq("id", id)
+          .single()
+      ).data as Product | null,
+  });
+  const [f, setF] = useState(empty);
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const replaceRef = useRef<HTMLInputElement>(null);
+  const [replacing, setReplacing] = useState<string | null>(null);
+  const [vName, setVName] = useState({ en: "", ar: "" });
+  useEffect(() => {
+    if (p)
+      setF({
+        slug: p.slug,
+        name_en: p.name_en,
+        name_ar: p.name_ar,
+        description_en: p.description_en,
+        description_ar: p.description_ar,
+        is_featured: p.is_featured,
+        is_published: p.is_published,
+        in_stock: p.in_stock,
+        sort_order: p.sort_order,
+      });
+  }, [p]);
+  const media = [...(p?.product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order);
+  const variants = [...(p?.product_variants ?? [])].sort((a, b) => a.sort_order - b.sort_order);
+  const done = () => {
+    refetch();
+    qc.invalidateQueries({ queryKey: ["admin"] });
+    qc.invalidateQueries({ queryKey: ["products"] });
+  };
+
+  const save = async () => {
+    if (!f.name_en.trim()) {
+      toast.error("English name is required");
+      return;
+    }
+    const slug = (f.slug || f.name_en)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+    setBusy(true);
+    const row = { ...f, slug, updated_at: new Date().toISOString() };
+    const r = isNew
+      ? await supabase.from("products").insert(row).select("id").single()
+      : await supabase.from("products").update(row).eq("id", id).select("id").single();
+    setBusy(false);
+    if (r.error) {
+      toast.error(r.error.message);
+      return;
+    }
+    toast.success("Saved");
+    done();
+    if (isNew && r.data) nav({ to: "/admin/products/$id", params: { id: r.data.id } });
+  };
+  const del = async () => {
+    if (
+      !confirm("Delete this product permanently? (Tip: switch off 'Published' to hide it instead.)")
+    )
+      return;
+    const { error } = await supabase.from("products").delete().eq("id", id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    done();
+    nav({ to: "/admin/products" });
+  };
+  const addFiles = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setBusy(true);
+    try {
+      let n = media.length ? Math.max(...media.map((m) => m.sort_order)) + 1 : 0;
+      for (const file of Array.from(files)) {
+        const m = await uploadMedia(file);
+        const { error } = await supabase
+          .from("product_images")
+          .insert({ product_id: id, url: m.url, kind: m.kind, sort_order: n++ });
+        if (error) throw error;
+      }
+      toast.success("Uploaded");
+      done();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+  const replaceFile = async (files: FileList | null) => {
+    const file = files?.[0];
+    if (!file || !replacing) return;
+    setBusy(true);
+    try {
+      const m = await uploadMedia(file);
+      const { error } = await supabase
+        .from("product_images")
+        .update({ url: m.url, kind: m.kind })
+        .eq("id", replacing);
+      if (error) throw error;
+      toast.success("Replaced");
+      done();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(false);
+      setReplacing(null);
+      if (replaceRef.current) replaceRef.current.value = "";
+    }
+  };
+  const move = async (i: number, d: -1 | 1) => {
+    const a = media[i],
+      b = media[i + d];
+    if (!a || !b) return;
+    await supabase
+      .from("product_images")
+      .update({ sort_order: b.sort_order === a.sort_order ? a.sort_order + d : b.sort_order })
+      .eq("id", a.id);
+    await supabase.from("product_images").update({ sort_order: a.sort_order }).eq("id", b.id);
+    done();
+  };
+  const removeMedia = async (mid: string) => {
+    if (!confirm("Remove this media from the product?")) return;
+    await supabase.from("product_images").delete().eq("id", mid);
+    done();
+  };
+  const addVariant = async () => {
+    if (!vName.en.trim()) return;
+    const { error } = await supabase.from("product_variants").insert({
+      product_id: id,
+      name_en: vName.en,
+      name_ar: vName.ar,
+      sort_order: variants.length,
+    });
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setVName({ en: "", ar: "" });
+    done();
+  };
+
+  const tf = (k: keyof typeof f, label: string, area = false, dir: "ltr" | "rtl" = "ltr") => (
+    <div className="grid gap-2">
+      <Label>{label}</Label>
+      {area ? (
+        <Textarea
+          dir={dir}
+          rows={4}
+          value={String(f[k])}
+          onChange={(e) => setF({ ...f, [k]: e.target.value })}
+        />
+      ) : (
+        <Input
+          dir={dir}
+          value={String(f[k])}
+          onChange={(e) => setF({ ...f, [k]: e.target.value })}
+        />
+      )}
+    </div>
+  );
+  const sw = (k: "is_featured" | "is_published" | "in_stock", label: string) => (
+    <label className="flex items-center gap-3 text-sm">
+      <Switch checked={f[k]} onCheckedChange={(v) => setF({ ...f, [k]: v })} />
+      {label}
+    </label>
+  );
+
+  return (
+    <div className="max-w-4xl">
+      <Link to="/admin/products" className="text-sm underline">
+        ← Products
+      </Link>
+      <h1 className="mt-4 text-4xl uppercase">{isNew ? "New product" : f.name_en}</h1>
+      <div className="mt-8 grid gap-5 md:grid-cols-2">
+        {tf("name_en", "Name (English)")}
+        {tf("name_ar", "Name (Arabic)", false, "rtl")}
+        {tf("description_en", "Description (English)", true)}
+        {tf("description_ar", "Description (Arabic)", true, "rtl")}
+        {tf("slug", "Web address (slug)")}
+        <div className="grid gap-2">
+          <Label>Sort order</Label>
+          <Input
+            type="number"
+            value={f.sort_order}
+            onChange={(e) => setF({ ...f, sort_order: Number(e.target.value) })}
+          />
+        </div>
+      </div>
+      <div className="mt-6 flex flex-wrap gap-6">
+        {sw("is_published", "Published")}
+        {sw("in_stock", "In stock")}
+        {sw("is_featured", "Featured on homepage")}
+      </div>
+      <div className="mt-6 flex gap-3">
+        <Button onClick={save} disabled={busy}>
+          Save
+        </Button>
+        {!isNew && (
+          <Button variant="destructive" onClick={del}>
+            Delete
+          </Button>
+        )}
+      </div>
+
+      {!isNew && (
+        <>
+          <section className="mt-12">
+            <div className="flex items-center justify-between">
+              <h2 className="text-2xl uppercase">Photos & videos</h2>
+              <Button variant="outline" disabled={busy} onClick={() => fileRef.current?.click()}>
+                <Upload className="h-4 w-4" />
+                {busy ? "Uploading…" : "Upload"}
+              </Button>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              The first item is the main photo. Videos play on the product page (MP4 recommended, up
+              to 50MB).
+            </p>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*,video/mp4,video/webm,video/quicktime"
+              multiple
+              hidden
+              onChange={(e) => addFiles(e.target.files)}
+            />
+            <input
+              ref={replaceRef}
+              type="file"
+              accept="image/*,video/mp4,video/webm,video/quicktime"
+              hidden
+              onChange={(e) => replaceFile(e.target.files)}
+            />
+            <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+              {media.map((m, i) => (
+                <div key={m.id} className="border border-border bg-card">
+                  <div className="relative aspect-[4/3] bg-muted">
+                    {m.kind === "video" ? (
+                      <video
+                        src={m.url}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <img src={m.url} alt="" className="h-full w-full object-cover" />
+                    )}
+                    {i === 0 && (
+                      <span className="absolute start-2 top-2 bg-primary px-2 py-0.5 text-[10px] font-bold uppercase text-primary-foreground">
+                        Main
+                      </span>
+                    )}
+                    {m.kind === "video" && (
+                      <Film className="absolute end-2 top-2 h-4 w-4 text-ink-foreground" />
+                    )}
+                  </div>
+                  <div className="flex justify-between p-1">
+                    <button
+                      aria-label="Move earlier"
+                      className="p-2 disabled:opacity-30"
+                      disabled={i === 0}
+                      onClick={() => move(i, -1)}
+                    >
+                      <ArrowUp className="h-4 w-4" />
+                    </button>
+                    <button
+                      aria-label="Move later"
+                      className="p-2 disabled:opacity-30"
+                      disabled={i === media.length - 1}
+                      onClick={() => move(i, 1)}
+                    >
+                      <ArrowDown className="h-4 w-4" />
+                    </button>
+                    <button
+                      aria-label="Replace"
+                      className="p-2"
+                      onClick={() => {
+                        setReplacing(m.id);
+                        replaceRef.current?.click();
+                      }}
+                    >
+                      <RefreshCw className="h-4 w-4" />
+                    </button>
+                    <button
+                      aria-label="Remove"
+                      className="p-2 text-destructive"
+                      onClick={() => removeMedia(m.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {!media.length && <p className="mt-4 text-sm text-muted-foreground">No media yet.</p>}
+          </section>
+          <section className="mt-12">
+            <h2 className="text-2xl uppercase">Variants (optional)</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              If added, customers must pick one. Price stays the same.
+            </p>
+            <div className="mt-4 grid gap-2">
+              {variants.map((v) => (
+                <div
+                  key={v.id}
+                  className="flex items-center gap-4 border border-border bg-card p-3 text-sm"
+                >
+                  <span className="flex-1">
+                    {v.name_en}{" "}
+                    {v.name_ar && <span className="text-muted-foreground">/ {v.name_ar}</span>}
+                  </span>
+                  <label className="flex items-center gap-2">
+                    <Switch
+                      checked={v.in_stock}
+                      onCheckedChange={async (c) => {
+                        await supabase
+                          .from("product_variants")
+                          .update({ in_stock: c })
+                          .eq("id", v.id);
+                        done();
+                      }}
+                    />
+                    In stock
+                  </label>
+                  <button
+                    aria-label="Delete variant"
+                    onClick={async () => {
+                      await supabase.from("product_variants").delete().eq("id", v.id);
+                      done();
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+              <div className="flex flex-wrap gap-2">
+                <Input
+                  placeholder="Variant name (English)"
+                  value={vName.en}
+                  onChange={(e) => setVName({ ...vName, en: e.target.value })}
+                  className="max-w-xs"
+                />
+                <Input
+                  dir="rtl"
+                  placeholder="الاسم بالعربية"
+                  value={vName.ar}
+                  onChange={(e) => setVName({ ...vName, ar: e.target.value })}
+                  className="max-w-xs"
+                />
+                <Button variant="outline" onClick={addVariant}>
+                  Add variant
+                </Button>
+              </div>
+            </div>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}

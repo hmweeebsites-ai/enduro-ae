@@ -1,0 +1,213 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { calcTotals, isValidUaeMobile, normalizePhone } from "./pricing";
+
+const ZIINA_API = "https://api-v2.ziina.com/api";
+
+const orderInput = z.object({
+  customer_name: z.string().trim().min(2).max(100),
+  phone: z.string().trim().min(7).max(20),
+  email: z.string().trim().email().max(255).optional().or(z.literal("")),
+  emirate: z.string().min(2).max(40),
+  area: z.string().trim().min(2).max(100),
+  address: z.string().trim().min(5).max(500),
+  delivery_notes: z.string().trim().max(500).optional(),
+  payment_method: z.enum(["cod", "ziina"]),
+  lang: z.enum(["en", "ar"]),
+  items: z
+    .array(
+      z.object({
+        productId: z.string().uuid(),
+        variantId: z.string().uuid().nullable(),
+        quantity: z.number().int().min(1).max(20),
+      }),
+    )
+    .min(1)
+    .max(30),
+});
+
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
+export const placeOrder = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => orderInput.parse(d))
+  .handler(async ({ data }) => {
+    if (!isValidUaeMobile(data.phone)) throw new Error("Invalid phone number");
+    const db = await admin();
+    const { data: s, error: se } = await db.from("store_settings").select("*").eq("id", 1).single();
+    if (se || !s) throw new Error("Store unavailable");
+    const fees = s.delivery_fees as Record<string, number>;
+    if (!(data.emirate in fees)) throw new Error("We don't deliver to this emirate");
+    if (data.payment_method === "cod" && !s.cod_enabled)
+      throw new Error("Cash on delivery is not available");
+    if (data.payment_method === "ziina" && (!s.ziina_enabled || !process.env["ZIINA_API_KEY"]))
+      throw new Error("Online payment is not available yet");
+
+    const ids = [...new Set(data.items.map((i) => i.productId))];
+    const { data: prods } = await db
+      .from("products")
+      .select(
+        "id, name_en, in_stock, is_published, product_images(url, kind, sort_order), product_variants(id, name_en, in_stock)",
+      )
+      .in("id", ids);
+    const unit = Number(s.unit_price);
+    const rows = data.items.map((i) => {
+      const p = prods?.find((x) => x.id === i.productId);
+      if (!p || !p.is_published || !p.in_stock)
+        throw new Error("A product in your cart is no longer available");
+      const v = i.variantId ? p.product_variants.find((x) => x.id === i.variantId) : null;
+      if (i.variantId && (!v || !v.in_stock))
+        throw new Error("A selected option is no longer available");
+      const img =
+        [...p.product_images]
+          .filter((m) => m.kind === "image")
+          .sort((a, b) => a.sort_order - b.sort_order)[0]?.url ?? null;
+      return {
+        product_id: p.id,
+        product_name: p.name_en,
+        variant_name: v?.name_en ?? null,
+        image_url: img,
+        unit_price: unit,
+        quantity: i.quantity,
+      };
+    });
+    const t = calcTotals(
+      rows.map((r) => r.quantity),
+      unit,
+      Number(fees[data.emirate] ?? 0),
+    );
+
+    const { data: order, error } = await db
+      .from("orders")
+      .insert({
+        customer_name: data.customer_name,
+        phone: data.phone,
+        phone_normalized: normalizePhone(data.phone),
+        email: data.email || null,
+        emirate: data.emirate,
+        area: data.area,
+        address: data.address,
+        delivery_notes: data.delivery_notes || null,
+        payment_method: data.payment_method,
+        payment_status: data.payment_method === "ziina" ? "pending" : "unpaid",
+        subtotal: t.subtotal,
+        delivery_fee: t.deliveryFee,
+        total: t.total,
+        lang: data.lang,
+      })
+      .select("id, order_number, access_token")
+      .single();
+    if (error || !order) throw new Error("Could not save order");
+    const { error: ie } = await db
+      .from("order_items")
+      .insert(rows.map((r) => ({ ...r, order_id: order.id })));
+    if (ie) {
+      await db.from("orders").delete().eq("id", order.id);
+      throw new Error("Could not save order");
+    }
+    return { orderNumber: order.order_number, token: order.access_token };
+  });
+
+const publicFields =
+  "order_number, customer_name, emirate, area, address, payment_method, payment_status, status, subtotal, delivery_fee, total, created_at, order_items(product_name, variant_name, image_url, unit_price, quantity)";
+
+export const getOrderByToken = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ orderNumber: z.string().max(30), token: z.string().uuid() }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const db = await admin();
+    const { data: o } = await db
+      .from("orders")
+      .select(publicFields)
+      .eq("order_number", data.orderNumber)
+      .eq("access_token", data.token)
+      .maybeSingle();
+    return o;
+  });
+
+export const trackOrder = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ orderNumber: z.string().trim().max(30), phone: z.string().max(25) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const db = await admin();
+    const num = data.orderNumber.toUpperCase().replace(/^(?!END-)/, "END-");
+    const { data: o } = await db
+      .from("orders")
+      .select(
+        "order_number, status, payment_status, total, created_at, order_items(product_name, quantity)",
+      )
+      .eq("order_number", num)
+      .eq("phone_normalized", normalizePhone(data.phone))
+      .maybeSingle();
+    return o;
+  });
+
+/** Creates a Ziina payment intent. Only active when ZIINA_API_KEY is set and Ziina is enabled in settings. */
+export const startZiinaPayment = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        orderNumber: z.string().max(30),
+        token: z.string().uuid(),
+        origin: z.string().url(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const key = process.env["ZIINA_API_KEY"];
+    if (!key) throw new Error("Online payment is not configured yet");
+    const db = await admin();
+    const { data: o } = await db
+      .from("orders")
+      .select("id, total, payment_status, payment_method")
+      .eq("order_number", data.orderNumber)
+      .eq("access_token", data.token)
+      .maybeSingle();
+    if (!o || o.payment_method !== "ziina" || o.payment_status === "paid")
+      throw new Error("Order cannot be paid");
+    const back = `${data.origin}/order/${data.orderNumber}?t=${data.token}`;
+    const res = await fetch(`${ZIINA_API}/payment_intent`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        amount: Math.round(Number(o.total) * 100),
+        currency_code: "AED",
+        message: `ENDURO.AE ${data.orderNumber}`,
+        success_url: back,
+        cancel_url: back,
+        failure_url: back,
+        test: process.env["ZIINA_TEST_MODE"] === "true",
+      }),
+    });
+    const j = (await res.json()) as { id?: string; redirect_url?: string };
+    if (!res.ok || !j.id || !j.redirect_url) throw new Error("Could not start payment");
+    await db
+      .from("orders")
+      .update({ payment_reference: j.id, payment_status: "pending" })
+      .eq("id", o.id);
+    return { url: j.redirect_url };
+  });
+
+/** Re-checks payment status directly with Ziina (never trusts the browser). */
+export const refreshZiinaStatus = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ orderNumber: z.string().max(30), token: z.string().uuid() }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const key = process.env["ZIINA_API_KEY"];
+    if (!key) return { status: "unconfigured" };
+    const db = await admin();
+    const { data: o } = await db
+      .from("orders")
+      .select("id, payment_reference, payment_status, total")
+      .eq("order_number", data.orderNumber)
+      .eq("access_token", data.token)
+      .maybeSingle();
+    if (!o?.payment_reference) return { status: o?.payment_status ?? "unknown" };
+    const { applyZiinaStatus } = await import("./ziina.server");
+    return { status: await applyZiinaStatus(o.payment_reference, key) };
+  });

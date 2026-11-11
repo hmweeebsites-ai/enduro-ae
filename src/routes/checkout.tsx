@@ -1,0 +1,256 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useCart } from "@/lib/cart";
+import { EMIRATE_AR, useI18n } from "@/lib/i18n";
+import { placeOrder, startZiinaPayment } from "@/lib/orders.functions";
+import { calcTotals, FIXED_PRICE_AED, formatAED, isValidUaeMobile } from "@/lib/pricing";
+import { settingsQuery } from "@/lib/store";
+
+export const Route = createFileRoute("/checkout")({
+  head: () => ({
+    meta: [
+      { title: "Checkout — ENDURO.AE" },
+      { name: "description", content: "Complete your ENDURO.AE order with UAE delivery." },
+      { property: "og:title", content: "Checkout — ENDURO.AE" },
+      { property: "og:description", content: "Complete your ENDURO.AE order." },
+    ],
+  }),
+  component: Checkout,
+});
+
+type F = {
+  customer_name: string;
+  phone: string;
+  email: string;
+  emirate: string;
+  area: string;
+  address: string;
+  delivery_notes: string;
+};
+
+function Checkout() {
+  const { items, clear } = useCart();
+  const { t, pick, lang } = useI18n();
+  const { data: s } = useQuery(settingsQuery);
+  const nav = useNavigate();
+  const place = useServerFn(placeOrder);
+  const pay = useServerFn(startZiinaPayment);
+  const [f, setF] = useState<F>({
+    customer_name: "",
+    phone: "",
+    email: "",
+    emirate: "",
+    area: "",
+    address: "",
+    delivery_notes: "",
+  });
+  const [errs, setErrs] = useState<Partial<Record<keyof F, string>>>({});
+  const [method, setMethod] = useState<"cod" | "ziina" | "">("");
+  const [busy, setBusy] = useState(false);
+
+  const fees = (s?.delivery_fees ?? {}) as Record<string, number>;
+  const emirates = Object.keys(fees);
+  const methods = [s?.cod_enabled && "cod", s?.ziina_enabled && "ziina"].filter(Boolean) as (
+    "cod" | "ziina"
+  )[];
+  useEffect(() => {
+    if (!method && methods[0]) setMethod(methods[0]);
+  }, [methods, method]);
+  const price = Number(s?.unit_price ?? FIXED_PRICE_AED);
+  const fee = f.emirate ? Number(fees[f.emirate] ?? 0) : 0;
+  const tot = calcTotals(
+    items.map((i) => i.quantity),
+    price,
+    fee,
+  );
+
+  if (!items.length)
+    return (
+      <div className="py-32 text-center">
+        <p>{t("cart_empty")}</p>
+        <Link to="/shop" className="underline">
+          {t("continue_shopping")}
+        </Link>
+      </div>
+    );
+
+  const set = (k: keyof F) => (e: { target: { value: string } }) =>
+    setF({ ...f, [k]: e.target.value });
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const er: typeof errs = {};
+    if (f.customer_name.trim().length < 2) er.customer_name = t("required");
+    if (!isValidUaeMobile(f.phone)) er.phone = t("invalid_phone");
+    if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) er.email = "Invalid email";
+    if (!f.emirate) er.emirate = t("required");
+    if (f.area.trim().length < 2) er.area = t("required");
+    if (f.address.trim().length < 5) er.address = t("required");
+    setErrs(er);
+    if (Object.keys(er).length || !method) return;
+    setBusy(true);
+    try {
+      const r = await place({
+        data: {
+          ...f,
+          payment_method: method,
+          lang,
+          items: items.map((i) => ({
+            productId: i.productId,
+            variantId: i.variantId,
+            quantity: i.quantity,
+          })),
+        },
+      });
+      clear();
+      if (method === "ziina") {
+        const p = await pay({
+          data: { orderNumber: r.orderNumber, token: r.token, origin: window.location.origin },
+        });
+        window.location.href = p.url;
+        return;
+      }
+      nav({ to: "/order/$number", params: { number: r.orderNumber }, search: { t: r.token } });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error");
+      setBusy(false);
+    }
+  };
+
+  const field = (k: keyof F, label: string, props: Record<string, unknown> = {}) => (
+    <div className="grid gap-2">
+      <Label htmlFor={k}>{label}</Label>
+      <Input
+        id={k}
+        value={f[k]}
+        onChange={set(k)}
+        aria-invalid={!!errs[k]}
+        className="rounded-none"
+        {...props}
+      />
+      {errs[k] && <p className="text-xs text-destructive">{errs[k]}</p>}
+    </div>
+  );
+
+  return (
+    <form
+      onSubmit={submit}
+      noValidate
+      className="mx-auto grid max-w-6xl gap-12 px-4 py-16 md:grid-cols-[1fr_380px] md:px-8"
+    >
+      <div className="grid gap-6">
+        <h1 className="text-5xl uppercase">{t("checkout")}</h1>
+        <h2 className="eyebrow">{t("delivery_details")}</h2>
+        {field("customer_name", t("full_name"), { autoComplete: "name", maxLength: 100 })}
+        {field("phone", t("mobile"), {
+          type: "tel",
+          inputMode: "tel",
+          autoComplete: "tel",
+          placeholder: "05X XXX XXXX",
+          dir: "ltr",
+        })}
+        {field("email", t("email_opt"), { type: "email", autoComplete: "email", dir: "ltr" })}
+        <div className="grid gap-2">
+          <Label htmlFor="emirate">{t("emirate")}</Label>
+          <select
+            id="emirate"
+            value={f.emirate}
+            onChange={set("emirate")}
+            className="h-10 border border-input bg-background px-3 text-sm"
+          >
+            <option value="">—</option>
+            {emirates.map((e) => (
+              <option key={e} value={e}>
+                {lang === "ar" ? (EMIRATE_AR[e] ?? e) : e}
+              </option>
+            ))}
+          </select>
+          {errs.emirate && <p className="text-xs text-destructive">{errs.emirate}</p>}
+        </div>
+        {field("area", t("area"), { maxLength: 100 })}
+        <div className="grid gap-2">
+          <Label htmlFor="address">{t("address")}</Label>
+          <Textarea
+            id="address"
+            value={f.address}
+            onChange={set("address")}
+            maxLength={500}
+            className="rounded-none"
+          />
+          {errs.address && <p className="text-xs text-destructive">{errs.address}</p>}
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="notes">{t("notes_opt")}</Label>
+          <Textarea
+            id="notes"
+            value={f.delivery_notes}
+            onChange={set("delivery_notes")}
+            maxLength={500}
+            className="rounded-none"
+          />
+        </div>
+        <h2 className="eyebrow mt-4">{t("payment")}</h2>
+        {methods.length === 0 && <p className="text-sm text-destructive">{t("no_payment")}</p>}
+        <div className="grid gap-3">
+          {methods.map((m) => (
+            <label
+              key={m}
+              className={`flex cursor-pointer items-center gap-3 border p-4 ${method === m ? "border-primary" : "border-border"}`}
+            >
+              <input type="radio" name="pm" checked={method === m} onChange={() => setMethod(m)} />
+              <span className="font-semibold">{m === "cod" ? t("cod") : t("ziina")}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+      <aside className="h-fit bg-secondary p-8 md:sticky md:top-24">
+        <h2 className="eyebrow">{t("order_summary")}</h2>
+        <ul className="mt-6 grid gap-4">
+          {items.map((i) => (
+            <li key={i.productId + (i.variantId ?? "")} className="flex gap-3 text-sm">
+              <img src={i.image} alt="" className="h-14 w-16 object-cover" />
+              <div className="flex-1">
+                <p className="font-semibold">{pick(i.name_en, i.name_ar)}</p>
+                {i.variant_en && (
+                  <p className="text-muted-foreground">{pick(i.variant_en, i.variant_ar)}</p>
+                )}
+                <p className="text-muted-foreground">
+                  {i.quantity} × {formatAED(price, lang)}
+                </p>
+              </div>
+              <span>{formatAED(price * i.quantity, lang)}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 grid gap-2 border-t border-border pt-6 text-sm">
+          <div className="flex justify-between">
+            <span>{t("subtotal")}</span>
+            <span>{formatAED(tot.subtotal, lang)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>{t("delivery")}</span>
+            <span>{f.emirate ? (fee === 0 ? t("free") : formatAED(fee, lang)) : "—"}</span>
+          </div>
+          <div className="mt-2 flex justify-between text-lg font-bold">
+            <span>{t("total")}</span>
+            <span>{formatAED(tot.total, lang)}</span>
+          </div>
+        </div>
+        <Button
+          type="submit"
+          size="lg"
+          disabled={busy || !method}
+          className="mt-8 w-full rounded-none uppercase tracking-widest"
+        >
+          {busy ? t("placing") : t("place_order")}
+        </Button>
+      </aside>
+    </form>
+  );
+}

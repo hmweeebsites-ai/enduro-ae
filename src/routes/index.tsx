@@ -1,23 +1,232 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Instagram, Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ProductCard } from "@/components/site/ProductCard";
+import { useI18n } from "@/lib/i18n";
+import { FIXED_PRICE_AED } from "@/lib/pricing";
+import {
+  HERO_IMG,
+  LIFESTYLE,
+  PHOTOCHROMIC_IMG,
+  productsQuery,
+  reviewsQuery,
+  settingsQuery,
+} from "@/lib/store";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "ENDURO.AE — Born to Ride | Sports eyewear for riders" },
+      {
+        name: "description",
+        content:
+          "Performance sports sunglasses made for riders. AED 130 per pair, delivered across the UAE.",
+      },
+      { property: "og:title", content: "ENDURO.AE — Born to Ride" },
+      {
+        property: "og:description",
+        content: "Performance sports sunglasses made for riders. AED 130 per pair.",
+      },
+    ],
+  }),
+  component: Home,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Home() {
+  const { t, pick } = useI18n();
+  const { data: products = [] } = useQuery(productsQuery);
+  const { data: reviews = [] } = useQuery(reviewsQuery);
+  const { data: s } = useQuery(settingsQuery);
+  const price = Number(s?.unit_price ?? FIXED_PRICE_AED);
+  const featured = products.filter((p) => p.is_featured).slice(0, 8);
+  const videos = products
+    .flatMap((p) => p.product_images.filter((m) => m.kind === "video"))
+    .slice(0, 2);
+  const insta = [
+    ...LIFESTYLE,
+    ...products
+      .slice(0, 4)
+      .map((p) => p.product_images[0]?.url)
+      .filter(Boolean),
+  ] as string[];
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <>
+      <section className="relative h-[88svh] min-h-[560px] overflow-hidden bg-ink">
+        <img
+          src={HERO_IMG}
+          alt="ENDURO sports sunglasses"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-hero-fade" />
+        <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-16 md:px-8 md:pb-24">
+          <p className="eyebrow fade-up text-ink-foreground/80">ENDURO.AE</p>
+          <h1 className="fade-up mt-4 text-6xl leading-[0.9] text-ink-foreground md:text-[9rem]">
+            {t("hero_title")}
+          </h1>
+          <p className="fade-up mt-6 max-w-md text-lg text-ink-foreground/85">{t("hero_sub")}</p>
+          <div className="fade-up mt-8 flex flex-wrap gap-3">
+            <Button
+              asChild
+              size="lg"
+              variant="secondary"
+              className="rounded-none px-8 uppercase tracking-widest"
+            >
+              <Link to="/shop">{t("shop_now")}</Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="rounded-none border-ink-foreground bg-transparent px-8 uppercase tracking-widest text-ink-foreground hover:bg-ink-foreground hover:text-ink"
+            >
+              <a href="#collection">{t("explore")}</a>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <div className="overflow-hidden border-b border-border bg-accent py-3">
+        <div
+          className="animate-marquee flex w-max gap-12 font-display text-lg uppercase text-accent-foreground"
+          dir="ltr"
+        >
+          {Array.from({ length: 12 }).map((_, i) => (
+            <span key={i}>Born to ride · AED {price} / pair ·</span>
+          ))}
+        </div>
+      </div>
+
+      <section id="collection" className="mx-auto max-w-7xl px-4 py-20 md:px-8">
+        <div className="flex items-end justify-between">
+          <h2 className="text-4xl uppercase md:text-6xl">{t("featured")}</h2>
+          <Link to="/shop" className="eyebrow underline-offset-4 hover:underline">
+            {t("view_all")}
+          </Link>
+        </div>
+        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
+          {featured.map((p) => (
+            <ProductCard key={p.id} p={p} price={price} />
+          ))}
+        </div>
+      </section>
+
+      <section className="grid bg-ink text-ink-foreground md:grid-cols-2">
+        <img
+          src={LIFESTYLE[1]}
+          alt="Endurance rider"
+          className="h-[480px] w-full object-cover md:h-full"
+          loading="lazy"
+        />
+        <div className="flex flex-col justify-center px-6 py-16 md:px-16">
+          <p className="eyebrow text-sand">ENDURO.AE</p>
+          <h2 className="mt-4 text-4xl uppercase leading-tight md:text-6xl">{t("story_title")}</h2>
+          <p className="mt-6 max-w-lg opacity-80">{t("story_body")}</p>
+          <Link to="/about" className="eyebrow mt-8 text-sand underline underline-offset-4">
+            {t("nav_about")}
+          </Link>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-20 md:px-8">
+        <h2 className="text-4xl uppercase md:text-6xl">{t("lifestyle_title")}</h2>
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {videos.length > 0 ? (
+            videos.map((v) => (
+              <video
+                key={v.id}
+                src={v.url}
+                muted
+                loop
+                autoPlay
+                playsInline
+                preload="metadata"
+                className="aspect-[4/5] w-full bg-muted object-cover"
+              />
+            ))
+          ) : (
+            <img
+              src={LIFESTYLE[0]}
+              alt="Rider on track"
+              loading="lazy"
+              className="aspect-[4/5] w-full object-cover"
+            />
+          )}
+          <img
+            src={PHOTOCHROMIC_IMG}
+            alt="Photochromic lens outdoor and indoor"
+            loading="lazy"
+            className="aspect-[4/5] w-full object-cover"
+          />
+          <img
+            src={LIFESTYLE[2]}
+            alt="Rider galloping"
+            loading="lazy"
+            className="aspect-[4/5] w-full object-cover"
+          />
+        </div>
+      </section>
+
+      {reviews.length > 0 && (
+        <section className="bg-secondary py-20">
+          <div className="mx-auto max-w-7xl px-4 md:px-8">
+            <h2 className="text-4xl uppercase md:text-6xl">{t("reviews_title")}</h2>
+            <div className="mt-10 grid gap-6 md:grid-cols-3">
+              {reviews.map((r) => (
+                <figure key={r.id} className="bg-card p-8 shadow-card">
+                  {r.rating && (
+                    <div className="flex gap-1">
+                      {Array.from({ length: r.rating }).map((_, i) => (
+                        <Star key={i} className="h-4 w-4 fill-current" />
+                      ))}
+                    </div>
+                  )}
+                  <blockquote className="mt-4 leading-relaxed">
+                    “{pick(r.body_en, r.body_ar)}”
+                  </blockquote>
+                  <figcaption className="eyebrow mt-6 text-muted-foreground">
+                    {r.customer_name}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="mx-auto max-w-7xl px-4 py-20 md:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="text-4xl uppercase md:text-6xl">{t("insta_title")}</h2>
+          <Button asChild className="rounded-none uppercase tracking-widest">
+            <a
+              href={s?.instagram_url || "https://www.instagram.com/enduro.ae/"}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Instagram className="h-4 w-4" /> {t("insta_btn")}
+            </a>
+          </Button>
+        </div>
+        <div className="mt-10 grid grid-cols-2 gap-2 md:grid-cols-4">
+          {insta.slice(0, 8).map((u, i) => (
+            <a
+              key={i}
+              href={s?.instagram_url || "https://www.instagram.com/enduro.ae/"}
+              target="_blank"
+              rel="noreferrer"
+              className="group overflow-hidden"
+            >
+              <img
+                src={u}
+                alt=""
+                loading="lazy"
+                className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-110"
+              />
+            </a>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }
