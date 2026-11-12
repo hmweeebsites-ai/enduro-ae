@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Instagram, Star } from "lucide-react";
+import { ArrowRight, Instagram, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/site/ProductCard";
 import { RiderGallery, HowToOrder, Faq } from "@/components/site/HomeExtras";
@@ -85,14 +85,7 @@ function Home() {
           </h1>
           <p className="fade-up mt-6 max-w-md text-lg text-ink-foreground/85">{t("hero_sub")}</p>
           <div className="fade-up mt-8 flex flex-wrap gap-3">
-            <Button
-              asChild
-              size="lg"
-              variant="secondary"
-              className="rounded-none px-8 uppercase tracking-widest"
-            >
-              <a href="#collection">{t("shop_now")}</a>
-            </Button>
+            <a href="#collection" className="btn-shop">Shop the collection <ArrowRight className="btn-shop-arrow h-4 w-4" /></a>
           </div>
         </div>
       </section>

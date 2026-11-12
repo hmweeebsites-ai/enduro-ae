@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import sunglasses from "@/assets/enduro-hero-sunglasses.webp";
 
 export function DesertHero({ price }: { price: number }) {
@@ -22,16 +23,15 @@ export function DesertHero({ price }: { price: number }) {
 
         <div className="relative my-6 flex w-full flex-1 items-center justify-center md:my-4">
           <div className="glasses-float relative w-[92%] max-w-[680px]">
-            <div aria-hidden="true" className="glasses-shadow absolute -bottom-6 left-1/2 h-6 w-3/4 rounded-full" />
+            <div aria-hidden="true" className="glasses-shadow absolute -bottom-6 inset-x-[12%] h-6 rounded-full" />
             <img
               src={sunglasses}
-              alt="ENDURO white sports sunglasses with photochromic lens"
+              alt="ENDURO white sports sunglasses with dark tinted lenses"
               width={1100}
-              height={830}
+              height={338}
               decoding="async"
               className="glasses-in relative w-full drop-shadow-2xl"
             />
-            <div aria-hidden="true" className="lens-tint pointer-events-none absolute inset-0" style={{ maskImage: `url(${sunglasses})`, WebkitMaskImage: `url(${sunglasses})` }} />
             <div aria-hidden="true" className="lens-glint pointer-events-none absolute inset-0" style={{ maskImage: `url(${sunglasses})`, WebkitMaskImage: `url(${sunglasses})` }} />
           </div>
         </div>
@@ -39,10 +39,8 @@ export function DesertHero({ price }: { price: number }) {
         <div className="fade-up mb-12 flex flex-col items-center gap-5 md:mb-16">
           <p className="max-w-xs text-base text-desert-ink/85 md:text-lg">Discover eyewear designed for riders.</p>
           <div className="flex items-center gap-5">
-            <span className="font-display text-3xl text-desert-ink">AED {price}</span>
-            <a href="#collection" className="bg-desert-ink px-8 py-4 text-sm font-semibold uppercase tracking-widest text-desert-sky transition-transform hover:scale-[1.03]">
-              Shop now
-            </a>
+            <span className="whitespace-nowrap font-display text-3xl text-desert-ink">AED {price}</span>
+            <a href="#collection" className="btn-shop">Shop the collection <ArrowRight className="btn-shop-arrow h-4 w-4" /></a>
           </div>
         </div>
       </div>
