@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PAYMENT_LABELS, STATUS_LABELS, useI18n } from "@/lib/i18n";
 import { trackOrder } from "@/lib/orders.functions";
-import { formatAED } from "@/lib/pricing";
 
 export const Route = createFileRoute("/track")({
   head: () => ({
@@ -80,8 +79,7 @@ function Track() {
             {o.order_number}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {t("payment_status")}: {L(PAYMENT_LABELS, o.payment_status)} ·{" "}
-            {formatAED(Number(o.total), lang)}
+            {t("payment_status")}: {L(PAYMENT_LABELS, o.payment_status)}
           </p>
           {o.status === "cancelled" ? (
             <p className="mt-6 font-bold text-destructive">{L(STATUS_LABELS, "cancelled")}</p>

@@ -34,5 +34,5 @@ use the editor.
 - Orders/order_items are admin-only via RLS; customers read orders only through token or order#+phone server fns.
 - Ziina marks paid only after re-fetching the payment intent from Ziina (webhook HMAC-verified); needs ZIINA_API_KEY and ZIINA_WEBHOOK_SECRET.
 - Product media lives in private `product-media` bucket (public buckets blocked) with long-lived signed URLs stored in product_images.
-- Admin = `user_roles` admin row; first account to sign in at /admin/login claims owner via `claim_first_admin`.
+- Admin = `user_roles` admin row; admin rows are granted only via backend; login checks has_role.
 - UI strings live in `src/lib/i18n.tsx`; RTL set on <html> from language.

@@ -38,7 +38,11 @@ function Login() {
         password: pw,
       });
       if (error) throw new Error("Wrong phone number or password");
-      const { data: ok } = await supabase.rpc("claim_first_admin");
+      const { data: u } = await supabase.auth.getUser();
+      const { data: ok } = await supabase.rpc("has_role", {
+        _user_id: u.user?.id ?? "",
+        _role: "admin",
+      });
       if (!ok) {
         await supabase.auth.signOut();
         throw new Error("This account does not have admin access.");

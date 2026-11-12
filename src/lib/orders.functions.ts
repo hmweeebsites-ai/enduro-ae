@@ -133,15 +133,16 @@ export const trackOrder = createServerFn({ method: "POST" })
     z.object({ orderNumber: z.string().trim().max(30), phone: z.string().max(25) }).parse(d),
   )
   .handler(async ({ data }) => {
+    const phone = normalizePhone(data.phone);
+    if (phone.replace(/\D/g, "").length < 9) return null;
     const db = await admin();
     const num = data.orderNumber.toUpperCase().replace(/^(?!END-)/, "END-");
     const { data: o } = await db
       .from("orders")
       .select(
-        "order_number, status, payment_status, total, created_at, order_items(product_name, quantity)",
-      )
+"order_number, status, payment_status")
       .eq("order_number", num)
-      .eq("phone_normalized", normalizePhone(data.phone))
+      .eq("phone_normalized", phone)
       .maybeSingle();
     return o;
   });
