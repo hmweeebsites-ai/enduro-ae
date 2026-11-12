@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Instagram, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/site/ProductCard";
+import { RiderGallery, HowToOrder, Faq } from "@/components/site/HomeExtras";
+import { IntroOverlay } from "@/components/site/IntroOverlay";
 import { DesertHero } from "@/components/site/DesertHero";
 import { useI18n } from "@/lib/i18n";
 import { FIXED_PRICE_AED } from "@/lib/pricing";
@@ -57,6 +59,7 @@ function Home() {
 
   return (
     <>
+      <IntroOverlay />
       <section className="relative isolate h-[88svh] min-h-[560px] overflow-hidden bg-ink">
         <div className="hero-fade-in absolute inset-0 motion-reduce:animate-none">
           <img
@@ -208,6 +211,9 @@ function Home() {
         </div>
       </section>
 
+      <RiderGallery />
+      <HowToOrder />
+
       {reviews.length > 0 && (
         <section className="bg-secondary py-20">
           <div className="mx-auto max-w-7xl px-4 md:px-8">
@@ -267,6 +273,7 @@ function Home() {
           ))}
         </div>
       </section>
+      <Faq s={s} price={price} />
     </>
   );
 }
