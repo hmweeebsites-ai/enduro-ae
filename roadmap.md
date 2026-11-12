@@ -8,3 +8,4 @@
 - [x] English only (Arabic removed per owner)
 - [x] Desert animated sunglasses section on homepage
 - [x] New brief: intro, filters, gallery, how-to-order, FAQ (English only)
+- [x] Add new sunglasses products to shop from uploaded photos (SUN/CLEAR only on original)

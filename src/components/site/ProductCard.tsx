@@ -1,4 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { toast } from "sonner";
+import { useCart } from "@/lib/cart";
 import { useI18n } from "@/lib/i18n";
 import { formatAED } from "@/lib/pricing";
 import { firstImage, type Product } from "@/lib/store";
@@ -6,7 +8,15 @@ import { firstImage, type Product } from "@/lib/store";
 export function ProductCard({ p, price }: { p: Product; price: number }) {
   const { pick, lang, t } = useI18n();
   const imgs = p.product_images.filter((m) => m.kind === "image");
+  const { add } = useCart();
+  const nav = useNavigate();
+  const onAdd = () => {
+    if (p.product_variants?.length) { void nav({ to: "/product/$slug", params: { slug: p.slug } }); return; }
+    add({ productId: p.id, variantId: null, slug: p.slug, name_en: p.name_en, name_ar: p.name_ar, image: imgs[0]?.url, quantity: 1 });
+    toast.success(t("added"));
+  };
   return (
+    <div>
     <Link to="/product/$slug" params={{ slug: p.slug }} className="group block">
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         {firstImage(p) ? (
@@ -40,5 +50,9 @@ export function ProductCard({ p, price }: { p: Product; price: number }) {
         <span className="whitespace-nowrap text-sm">{formatAED(price, lang)}</span>
       </div>
     </Link>
+      <button type="button" disabled={!p.in_stock} onClick={onAdd} className="eyebrow mt-3 w-full border border-foreground py-2.5 transition-colors hover:bg-foreground hover:text-background disabled:opacity-40">
+        {t("add_to_cart")}
+      </button>
+    </div>
   );
 }

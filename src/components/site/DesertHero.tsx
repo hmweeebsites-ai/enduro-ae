@@ -1,6 +1,10 @@
-import sunglasses from "@/assets/enduro-hero-sunglasses.webp";
+import { useState } from "react";
+import sunImage from "@/assets/enduro-hero-sunglasses.webp";
+import clearImage from "@/assets/enduro-hero-sunglasses-clear.webp";
 
 export function DesertHero({ price }: { price: number }) {
+  const [mode, setMode] = useState<"sun" | "clear">("sun");
+  const sunglasses = mode === "sun" ? sunImage : clearImage;
   return (
     <section className="desert-hero relative isolate flex min-h-[100svh] flex-col overflow-hidden">
       <div aria-hidden="true" className="desert-sun absolute left-1/2 top-[18%] h-[62vw] max-h-[460px] w-[62vw] max-w-[460px] rounded-full" />
@@ -23,17 +27,20 @@ export function DesertHero({ price }: { price: number }) {
         <div className="relative my-6 flex w-full flex-1 items-center justify-center md:my-4">
           <div className="glasses-float relative w-[92%] max-w-[680px]">
             <div aria-hidden="true" className="glasses-shadow absolute -bottom-6 left-1/2 h-6 w-3/4 rounded-full" />
-            <img
-              src={sunglasses}
-              alt="ENDURO white sports sunglasses with photochromic lens"
-              width={1100}
-              height={830}
-              decoding="async"
-              className="glasses-in relative w-full drop-shadow-2xl"
-            />
-            <div aria-hidden="true" className="lens-tint pointer-events-none absolute inset-0" style={{ maskImage: `url(${sunglasses})`, WebkitMaskImage: `url(${sunglasses})` }} />
+            <div className="glasses-in relative">
+              <img src={sunImage} alt={mode === "sun" ? "ENDURO sports sunglasses with dark smoke lenses" : ""} aria-hidden={mode !== "sun"} width={1100} height={384} decoding="async" className={`relative w-full drop-shadow-2xl transition-opacity duration-700 ease-out ${mode === "sun" ? "opacity-100" : "opacity-0"}`} />
+              <img src={clearImage} alt={mode === "clear" ? "ENDURO sports sunglasses with clear lenses" : ""} aria-hidden={mode !== "clear"} width={1100} height={373} decoding="async" className={`absolute inset-0 h-full w-full object-contain drop-shadow-2xl transition-opacity duration-700 ease-out ${mode === "clear" ? "opacity-100" : "opacity-0"}`} />
+            </div>
             <div aria-hidden="true" className="lens-glint pointer-events-none absolute inset-0" style={{ maskImage: `url(${sunglasses})`, WebkitMaskImage: `url(${sunglasses})` }} />
           </div>
+        </div>
+
+        <div role="radiogroup" aria-label="Lens type" className="fade-up mb-6 inline-flex rounded-full border border-desert-ink/20 bg-background/40 p-1 shadow-card backdrop-blur">
+          {(["sun", "clear"] as const).map((m) => (
+            <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`min-w-24 rounded-full px-6 py-2.5 text-xs font-bold uppercase tracking-[0.25em] transition-all duration-300 ${mode === m ? "bg-desert-ink text-desert-sky shadow-lg" : "text-desert-ink/70 hover:text-desert-ink"}`}>
+              {m}
+            </button>
+          ))}
         </div>
 
         <div className="fade-up mb-12 flex flex-col items-center gap-5 md:mb-16">
