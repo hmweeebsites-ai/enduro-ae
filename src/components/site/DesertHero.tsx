@@ -4,7 +4,7 @@ import sunImage from "@/assets/enduro-hero-sunglasses.webp";
 import clearImage from "@/assets/enduro-hero-sunglasses-clear.webp";
 
 export function DesertHero({ price }: { price: number }) {
-  const [mode, setModeState] = useState<"sun" | "clear">("clear");
+  const [mode, setModeState] = useState<"sun" | "clear">("sun");
   const touched = useRef(false);
   const setMode = (m: "sun" | "clear") => {
     touched.current = true;
@@ -13,14 +13,16 @@ export function DesertHero({ price }: { price: number }) {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setTimeout(() => {
-      if (!touched.current) setModeState("sun");
-    }, 2800);
+      if (!touched.current) setModeState("clear");
+    }, 3200);
     return () => clearTimeout(t);
   }, []);
   const sunglasses = mode === "sun" ? sunImage : clearImage;
   return (
     <section data-mode={mode} className="desert-hero relative isolate flex min-h-[100svh] flex-col overflow-hidden">
-      <div aria-hidden="true" className="desert-sun absolute left-1/2 top-[18%] h-[62vw] max-h-[460px] w-[62vw] max-w-[460px] rounded-full" />
+      <div aria-hidden="true" className={`absolute left-1/2 h-[62vw] max-h-[460px] w-[62vw] max-w-[460px] transition-[top,translate,opacity] duration-[2600ms] ease-in-out ${mode === "sun" ? "top-[10%] -translate-x-[30%] opacity-100" : "top-[30%] translate-x-[5%] opacity-90"}`}>
+        <div className="desert-sun h-full w-full rounded-full" />
+      </div>
       <div aria-hidden="true" className={`sun-sweep pointer-events-none absolute inset-x-0 top-0 h-[70%] ${mode === "sun" ? "opacity-100" : "opacity-30"}`} />
       <svg aria-hidden="true" className="dune dune-back absolute bottom-[14%] left-0 h-[34%] w-[120%]" viewBox="0 0 1200 300" preserveAspectRatio="none">
         <path d="M0 180 C200 90 380 150 560 110 C760 60 960 160 1200 100 L1200 300 L0 300Z" fill="var(--dune-1)" />
@@ -39,17 +41,17 @@ export function DesertHero({ price }: { price: number }) {
         </h2>
 
         <div aria-live="polite" key={mode} className="time-in mt-6 flex items-center gap-3 text-desert-ink">
-          <span className="font-display text-2xl tracking-wide md:text-3xl">{mode === "sun" ? "12:30 PM" : "9:30 AM"}</span>
+          <span className="font-display text-2xl tracking-wide md:text-3xl">{mode === "sun" ? "9:30 AM" : "6:30 PM"}</span>
           <span className="h-px w-6 bg-desert-ink/40" />
-          <span className="text-xs font-bold uppercase tracking-[0.3em]">{mode === "sun" ? "Sunlight mode" : "Clear lens"}</span>
+          <span className="text-xs font-bold uppercase tracking-[0.3em]">{mode === "sun" ? "Sunlight mode" : "Clear mode"}</span>
         </div>
 
         <div className="relative my-10 flex w-full flex-1 items-center justify-center md:my-4">
           <div className="glasses-float relative w-[82%] max-w-[600px]">
             <div aria-hidden="true" className="glasses-shadow absolute -bottom-6 left-1/2 h-6 w-3/4 rounded-full" />
             <div className="glasses-in relative">
-              <img src={sunImage} alt={mode === "sun" ? "ENDURO sports sunglasses with dark smoke lenses" : ""} aria-hidden={mode !== "sun"} width={1100} height={384} decoding="async" className={`relative w-full drop-shadow-2xl transition-opacity duration-[1600ms] ease-in-out ${mode === "sun" ? "opacity-100" : "opacity-0"}`} />
-              <img src={clearImage} alt={mode === "clear" ? "ENDURO sports sunglasses with clear lenses" : ""} aria-hidden={mode !== "clear"} width={1100} height={373} decoding="async" className={`absolute inset-0 h-full w-full object-contain drop-shadow-2xl transition-opacity duration-[1600ms] ease-in-out ${mode === "clear" ? "opacity-100" : "opacity-0"}`} />
+              <img src={sunImage} alt={mode === "sun" ? "ENDURO sports sunglasses with dark smoke lenses" : ""} aria-hidden={mode !== "sun"} width={1100} height={384} decoding="async" className={`relative w-full drop-shadow-2xl transition-opacity duration-[2400ms] ease-in-out ${mode === "sun" ? "opacity-100" : "opacity-0"}`} />
+              <img src={clearImage} alt={mode === "clear" ? "ENDURO sports sunglasses with clear lenses" : ""} aria-hidden={mode !== "clear"} width={1100} height={373} decoding="async" className={`absolute inset-0 h-full w-full object-contain drop-shadow-2xl transition-opacity duration-[2400ms] ease-in-out ${mode === "clear" ? "opacity-100" : "opacity-0"}`} />
             </div>
             <div aria-hidden="true" className="lens-glint pointer-events-none absolute inset-0" style={{ maskImage: `url(${sunglasses})`, WebkitMaskImage: `url(${sunglasses})` }} />
           </div>
