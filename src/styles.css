@@ -232,3 +232,29 @@
 @media (prefers-reduced-motion: reduce) {
   .desert-hero *, .desert-hero { animation: none !important; }
 }
+
+/* Desert hero CLEAR/SUN modes */
+@property --desert-ink { syntax: "<color>"; inherits: true; initial-value: oklch(0.22 0.03 45); }
+@property --desert-sky-top { syntax: "<color>"; inherits: true; initial-value: oklch(0.86 0.09 65); }
+@property --desert-sun { syntax: "<color>"; inherits: true; initial-value: oklch(0.9 0.15 75); }
+@property --dune-1 { syntax: "<color>"; inherits: true; initial-value: oklch(0.8 0.09 62); }
+.desert-hero {
+  --desert-ink: oklch(0.3 0.05 45);
+  --desert-sky-top: oklch(0.9 0.05 75);
+  transition: --desert-ink 1.4s ease, --desert-sky-top 1.6s ease, --desert-sun 1.6s ease, --dune-1 1.6s ease;
+}
+.desert-hero[data-mode="sun"] {
+  --desert-ink: oklch(0.12 0.01 50);
+  --desert-sky-top: oklch(0.78 0.14 58);
+  --desert-sun: oklch(0.88 0.19 70);
+  --dune-1: oklch(0.76 0.12 58);
+}
+@utility sun-sweep {
+  background: radial-gradient(40% 50% at 50% 50%, color-mix(in oklab, var(--desert-sun) 60%, transparent), transparent 70%);
+  animation: sun-sweep 14s ease-in-out infinite alternate;
+  transition: opacity 1.6s ease;
+}
+@keyframes sun-sweep { from { transform: translateX(-25%); } to { transform: translateX(25%); } }
+@keyframes time-in { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@utility time-in { animation: time-in 0.8s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .desert-hero { transition: none; } }
