@@ -6,3 +6,5 @@
 - [ ] Ziina prepared but inactive until API credentials (blocked: credentials)
 - [ ] No videos found in uploads yet (blocked: user upload)
 - [x] English only (Arabic removed per owner)
+- [x] Desert animated sunglasses section on homepage
+- [ ] New brief: intro, filters, gallery, how-to-order, FAQ (awaiting confirmation on Arabic + scope)

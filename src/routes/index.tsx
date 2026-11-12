@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Instagram, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/site/ProductCard";
+import { DesertHero } from "@/components/site/DesertHero";
 import { useI18n } from "@/lib/i18n";
 import { FIXED_PRICE_AED } from "@/lib/pricing";
 import horseRiderHero from "@/assets/enduro-horse-rider-hero.jpg.asset.json";
@@ -103,6 +104,8 @@ function Home() {
           ))}
         </div>
       </div>
+
+      <DesertHero price={price} />
 
       <section id="collection" className="mx-auto max-w-7xl px-4 py-20 md:px-8">
         <div className="flex items-end justify-between">
