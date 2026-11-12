@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Sun, Lamp } from "lucide-react";
 import sunImage from "@/assets/enduro-hero-sunglasses.webp";
 import clearImage from "@/assets/enduro-hero-sunglasses-clear.webp";
 
@@ -19,13 +20,13 @@ export function DesertHero({ price }: { price: number }) {
       </svg>
 
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-5 pt-16 text-center md:pt-20">
-        <p className="eyebrow fade-up text-desert-ink/70">ENDURO.AE · AED {price} / pair</p>
-        <h2 className="fade-up mt-4 text-5xl uppercase leading-[0.9] text-desert-ink sm:text-6xl md:text-8xl">
+        <p className="eyebrow fade-up text-desert-ink/70">ENDURO.AE · Photochromic</p>
+        <h2 className="fade-up mt-4 text-4xl uppercase leading-[0.9] text-desert-ink sm:text-5xl md:text-7xl">
           One lens.<br />Made to ride.
         </h2>
 
-        <div className="relative my-6 flex w-full flex-1 items-center justify-center md:my-4">
-          <div className="glasses-float relative w-[92%] max-w-[680px]">
+        <div className="relative my-10 flex w-full flex-1 items-center justify-center md:my-4">
+          <div className="glasses-float relative w-[82%] max-w-[600px]">
             <div aria-hidden="true" className="glasses-shadow absolute -bottom-6 left-1/2 h-6 w-3/4 rounded-full" />
             <div className="glasses-in relative">
               <img src={sunImage} alt={mode === "sun" ? "ENDURO sports sunglasses with dark smoke lenses" : ""} aria-hidden={mode !== "sun"} width={1100} height={384} decoding="async" className={`relative w-full drop-shadow-2xl transition-opacity duration-700 ease-out ${mode === "sun" ? "opacity-100" : "opacity-0"}`} />
@@ -35,17 +36,25 @@ export function DesertHero({ price }: { price: number }) {
           </div>
         </div>
 
-        <div role="radiogroup" aria-label="Lens type" className="fade-up mb-6 inline-flex rounded-full border border-desert-ink/20 bg-background/40 p-1 shadow-card backdrop-blur">
-          {(["sun", "clear"] as const).map((m) => (
-            <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`min-w-24 rounded-full px-6 py-2.5 text-xs font-bold uppercase tracking-[0.25em] transition-all duration-300 ${mode === m ? "bg-desert-ink text-desert-sky shadow-lg" : "text-desert-ink/70 hover:text-desert-ink"}`}>
+        <div className="fade-up mb-5">
+          <p className="text-sm font-bold uppercase tracking-[0.3em] text-desert-ink md:text-base">Clear indoors. Dark in sunlight.</p>
+          <p dir="rtl" lang="ar" className="mt-2 text-sm text-desert-ink/75">شفافة داخل الأماكن، وتصبح داكنة تحت أشعة الشمس.</p>
+        </div>
+
+        <div role="radiogroup" aria-label="Lens type" className="fade-up mb-10 inline-flex rounded-full border border-desert-ink/20 bg-background/40 p-1 shadow-card backdrop-blur">
+          {(["clear", "sun"] as const).map((m) => {
+            const Icon = m === "sun" ? Sun : Lamp;
+            return (
+            <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`inline-flex min-w-28 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.25em] transition-all duration-300 ${mode === m ? "bg-desert-ink text-desert-sky shadow-lg" : "text-desert-ink/70 hover:text-desert-ink"}`}>
+              <Icon aria-hidden="true" className="h-4 w-4" />
               {m}
             </button>
-          ))}
+            );
+          })}
         </div>
 
         <div className="fade-up mb-12 flex flex-col items-center gap-5 md:mb-16">
-          <p className="max-w-xs text-base text-desert-ink/85 md:text-lg">Discover eyewear designed for riders.</p>
-          <div className="flex items-center gap-5">
+                    <div className="flex items-center gap-5">
             <span className="font-display text-3xl text-desert-ink">AED {price}</span>
             <a href="#collection" className="bg-desert-ink px-8 py-4 text-sm font-semibold uppercase tracking-widest text-desert-sky transition-transform hover:scale-[1.03]">
               Shop now
