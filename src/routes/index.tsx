@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/site/ProductCard";
 import { useI18n } from "@/lib/i18n";
 import { FIXED_PRICE_AED } from "@/lib/pricing";
 import horseRiderHero from "@/assets/enduro-horse-rider-hero.jpg.asset.json";
+import riderBrandStory from "@/assets/enduro-rider-brand-story.jpg.asset.json";
 import {
   LIFESTYLE,
   PHOTOCHROMIC_IMG,
@@ -114,6 +115,37 @@ function Home() {
           {featured.map((p) => (
             <ProductCard key={p.id} p={p} price={price} />
           ))}
+        </div>
+      </section>
+
+      <section className="border-y border-border bg-card py-24 md:py-32">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 md:grid-cols-12 md:gap-16 md:px-8">
+          <div className="relative mx-auto w-full max-w-[420px] md:col-span-5 md:col-start-8 md:row-start-1 md:max-w-none">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 hidden translate-x-4 translate-y-4 border border-sand md:block md:translate-x-6 md:translate-y-6"
+            />
+            <img
+              src={riderBrandStory.url}
+              alt="Rider in a green endurance bib on a dark bay horse galloping across desert sand"
+              loading="lazy"
+              decoding="async"
+              className="relative w-full object-cover shadow-card"
+            />
+          </div>
+          <div className="md:col-span-6 md:col-start-1 md:row-start-1">
+            <div className="h-px w-14 bg-sand" />
+            <p className="eyebrow mt-6 text-muted-foreground">{t("brand_story_eyebrow")}</p>
+            <h2 className="mt-4 text-4xl uppercase leading-[0.95] md:text-6xl">
+              {t("brand_story_title")}
+            </h2>
+            <p className="mt-6 text-lg font-semibold uppercase tracking-[0.18em] text-foreground/80 md:text-xl">
+              {t("brand_story_sub")}
+            </p>
+            <p className="mt-8 max-w-lg text-lg leading-relaxed text-muted-foreground">
+              {t("brand_story_body")}
+            </p>
+          </div>
         </div>
       </section>
 

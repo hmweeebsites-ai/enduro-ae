@@ -25,6 +25,13 @@ const dict = {
     "ENDURO.AE is a UAE sports eyewear store made for riders — from endurance tracks to desert trails. Bold frames, clean lines, and a look that keeps up with you.",
     "إندورو متجر إماراتي للنظارات الرياضية صُمم للفرسان — من مضامير القدرة إلى دروب الصحراء. إطارات جريئة وخطوط نظيفة وإطلالة تواكبك.",
   ],
+  brand_story_eyebrow: ["ENDURO.AE", "ENDURO.AE"],
+  brand_story_title: ["The Rider Behind the Brand", "The Rider Behind the Brand"],
+  brand_story_sub: ["Born to Ride. Built for Riders.", "Born to Ride. Built for Riders."],
+  brand_story_body: [
+    "ENDURO is inspired by the passion, discipline and spirit of horse riding. Created for riders who live the journey, embrace every challenge and never stop moving forward.",
+    "ENDURO is inspired by the passion, discipline and spirit of horse riding. Created for riders who live the journey, embrace every challenge and never stop moving forward.",
+  ],
   lifestyle_title: ["On the track", "في الميدان"],
   reviews_title: ["From our riders", "آراء فرساننا"],
   insta_title: ["Follow @enduro.ae", "تابعنا ‎@enduro.ae"],
