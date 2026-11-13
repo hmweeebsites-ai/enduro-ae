@@ -1,4 +1,7 @@
 # ENDURO.AE roadmap
+- [x] Show the centered logo intro on first entry across public pages
+- [x] Verify the three supplied sunglasses appear once with their original photos
+- [x] Refine lens-only SUN/CLEAR transition without a sun illustration or icon; verify desktop and mobile
 - [x] Storefront (home, shop, product, cart, checkout, confirmation, tracking, info + policy pages) EN/AR
 - [x] Admin dashboard (overview, orders, products, reviews, settings) with live new-order alerts
 - [x] Admin product gallery: upload/assign/replace/remove/reorder photos + videos

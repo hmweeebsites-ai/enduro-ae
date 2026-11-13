@@ -179,7 +179,13 @@
 }
 
 /* Desert product hero */
+.intro-logo { animation: intro-logo 1.2s ease-out both; }
+.intro-rule { animation: intro-rule 1.2s ease-out both; }
+@keyframes intro-logo { from { opacity: 0; filter: blur(5px); transform: translateY(8px); } to { opacity: 1; filter: none; transform: none; } }
+@keyframes intro-rule { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+.lens-demo { fill: var(--lens-smoke); }
 :root {
+  --lens-smoke: oklch(0.22 0.005 260 / 0.94);
   --desert-sky-top: oklch(0.86 0.09 65);
   --desert-sky: oklch(0.93 0.06 80);
   --desert-ink: oklch(0.22 0.03 45);
@@ -240,7 +246,7 @@
 @property --dune-1 { syntax: "<color>"; inherits: true; initial-value: oklch(0.8 0.09 62); }
 .desert-hero {
   --desert-ink: oklch(0.3 0.05 45);
-  --desert-sky-top: oklch(0.78 0.07 35);
+  --desert-sky-top: oklch(0.94 0.035 75);
   --desert-sun: oklch(0.8 0.14 45);
   --dune-1: oklch(0.74 0.08 45);
   transition: --desert-ink 2.2s ease, --desert-sky-top 2.6s ease, --desert-sun 2.6s ease, --dune-1 2.6s ease;

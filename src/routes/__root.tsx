@@ -18,6 +18,7 @@ import { CartProvider } from "@/lib/cart";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { Toaster } from "@/components/ui/sonner";
+import { IntroOverlay } from "@/components/site/IntroOverlay";
 
 function NotFoundComponent() {
   return (
@@ -153,6 +154,7 @@ function Shell() {
   if (pathname.startsWith("/admin")) return <Outlet />;
   return (
     <div className="flex min-h-screen flex-col">
+      <IntroOverlay />
       <Header />
       <main className="flex-1">
         <Outlet />

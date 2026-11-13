@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Sun, Lamp } from "lucide-react";
-import sunImage from "@/assets/enduro-hero-sunglasses.webp";
+import { Button } from "@/components/ui/button";
 import clearImage from "@/assets/enduro-hero-sunglasses-clear.webp";
 
 export function DesertHero({ price }: { price: number }) {
@@ -17,13 +16,8 @@ export function DesertHero({ price }: { price: number }) {
     }, 3200);
     return () => clearTimeout(t);
   }, []);
-  const sunglasses = mode === "sun" ? sunImage : clearImage;
   return (
     <section data-mode={mode} className="desert-hero relative isolate flex min-h-[100svh] flex-col overflow-hidden">
-      <div aria-hidden="true" className={`absolute left-1/2 h-[62vw] max-h-[460px] w-[62vw] max-w-[460px] transition-[top,translate,opacity] duration-[2600ms] ease-in-out ${mode === "sun" ? "top-[10%] -translate-x-[30%] opacity-100" : "top-[30%] translate-x-[5%] opacity-90"}`}>
-        <div className="desert-sun h-full w-full rounded-full" />
-      </div>
-      <div aria-hidden="true" className={`sun-sweep pointer-events-none absolute inset-x-0 top-0 h-[70%] ${mode === "sun" ? "opacity-100" : "opacity-30"}`} />
       <svg aria-hidden="true" className="dune dune-back absolute bottom-[14%] left-0 h-[34%] w-[120%]" viewBox="0 0 1200 300" preserveAspectRatio="none">
         <path d="M0 180 C200 90 380 150 560 110 C760 60 960 160 1200 100 L1200 300 L0 300Z" fill="var(--dune-1)" />
       </svg>
@@ -47,13 +41,15 @@ export function DesertHero({ price }: { price: number }) {
         </div>
 
         <div className="relative my-10 flex w-full flex-1 items-center justify-center md:my-4">
-          <div className="glasses-float relative w-[82%] max-w-[600px]">
+          <div className="relative w-[82%] max-w-[600px]">
             <div aria-hidden="true" className="glasses-shadow absolute -bottom-6 left-1/2 h-6 w-3/4 rounded-full" />
             <div className="glasses-in relative">
-              <img src={sunImage} alt={mode === "sun" ? "ENDURO sports sunglasses with dark smoke lenses" : ""} aria-hidden={mode !== "sun"} width={1100} height={384} decoding="async" className={`relative w-full drop-shadow-2xl transition-opacity duration-[2400ms] ease-in-out ${mode === "sun" ? "opacity-100" : "opacity-0"}`} />
-              <img src={clearImage} alt={mode === "clear" ? "ENDURO sports sunglasses with clear lenses" : ""} aria-hidden={mode !== "clear"} width={1100} height={373} decoding="async" className={`absolute inset-0 h-full w-full object-contain drop-shadow-2xl transition-opacity duration-[2400ms] ease-in-out ${mode === "clear" ? "opacity-100" : "opacity-0"}`} />
+              <img src={clearImage} alt={`ENDURO sports sunglasses with ${mode === "sun" ? "dark smoke" : "clear"} lenses`} width={1100} height={373} decoding="async" className="relative w-full drop-shadow-2xl" />
+              <svg aria-hidden="true" viewBox="0 0 1100 373" className={`lens-demo pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-[2400ms] ease-in-out motion-reduce:transition-none ${mode === "sun" ? "opacity-100" : "opacity-0"}`}>
+                <path d="M85 65 Q120 48 165 68 L207 90 Q179 111 178 161 L174 239 Q175 275 149 302 Q102 286 62 236 L39 151 Q30 95 85 65Z" />
+                <path d="M300 95 Q407 84 526 115 L661 157 Q677 175 678 197 L713 223 Q729 234 708 256 L652 329 Q638 344 609 345 L365 344 Q329 338 311 310 L290 275 Q318 238 301 200 L280 158 Q267 116 300 95Z" />
+              </svg>
             </div>
-            <div aria-hidden="true" className="lens-glint pointer-events-none absolute inset-0" style={{ maskImage: `url(${sunglasses})`, WebkitMaskImage: `url(${sunglasses})` }} />
           </div>
         </div>
 
@@ -64,12 +60,10 @@ export function DesertHero({ price }: { price: number }) {
 
         <div role="radiogroup" aria-label="Lens type" className="fade-up mb-10 inline-flex rounded-full border border-desert-ink/20 bg-background/40 p-1 shadow-card backdrop-blur">
           {(["clear", "sun"] as const).map((m) => {
-            const Icon = m === "sun" ? Sun : Lamp;
             return (
-            <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`inline-flex min-w-28 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.25em] transition-all duration-300 ${mode === m ? "bg-desert-ink text-desert-sky shadow-lg" : "text-desert-ink/70 hover:text-desert-ink"}`}>
-              <Icon aria-hidden="true" className="h-4 w-4" />
+            <Button variant="ghost" key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`inline-flex h-auto min-w-28 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.25em] transition-all duration-300 ${mode === m ? "bg-desert-ink text-desert-sky shadow-lg hover:bg-desert-ink hover:text-desert-sky" : "text-desert-ink/70 hover:text-desert-ink"}`}>
               {m}
-            </button>
+            </Button>
             );
           })}
         </div>

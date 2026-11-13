@@ -30,6 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Mount the session-gated intro in the public root shell, not the home page, so direct entry to any public page shows it once.
+- The lens demonstration keeps one clear product image stationary and overlays tint only inside its lenses to prevent frame morphing.
 - Order totals are computed only in `placeOrder` server fn from DB settings; never trust client prices.
 - Orders/order_items are admin-only via RLS; customers read orders only through token or order#+phone server fns.
 - Ziina marks paid only after re-fetching the payment intent from Ziina (webhook HMAC-verified); needs ZIINA_API_KEY and ZIINA_WEBHOOK_SECRET.
