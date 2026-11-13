@@ -252,12 +252,29 @@
 @property --desert-sun { syntax: "<color>"; inherits: true; initial-value: oklch(0.9 0.15 75); }
 @property --dune-1 { syntax: "<color>"; inherits: true; initial-value: oklch(0.8 0.09 62); }
 .desert-hero {
+  --hero-indoor-backdrop: linear-gradient(165deg, oklch(0.89 0.012 80) 0%, oklch(0.86 0.014 78) 55%, oklch(0.83 0.016 75) 100%);
   --desert-ink: oklch(0.3 0.05 45);
   --desert-sky-top: oklch(0.94 0.035 75);
   --desert-sun: oklch(0.8 0.14 45);
   --dune-1: oklch(0.74 0.08 45);
   transition: --desert-ink 2.2s ease, --desert-sky-top 2.6s ease, --desert-sun 2.6s ease, --dune-1 2.6s ease;
 }
+.desert-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--hero-indoor-backdrop);
+  opacity: 1;
+  transition: opacity 2.4s ease-in-out;
+}
+.desert-hero .dune {
+  opacity: 0;
+  transition: opacity 2.4s ease-in-out;
+}
+.desert-hero[data-mode="sun"]::before { opacity: 0; }
+.desert-hero[data-mode="sun"] .dune { opacity: 1; }
 .desert-hero[data-mode="sun"] {
   --desert-ink: oklch(0.12 0.01 50);
   --desert-sky-top: oklch(0.82 0.14 70);
@@ -272,4 +289,6 @@
 @keyframes sun-sweep { from { transform: translateX(-25%); } to { transform: translateX(25%); } }
 @keyframes time-in { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @utility time-in { animation: time-in 0.8s cubic-bezier(.2,.7,.2,1) both; }
-@media (prefers-reduced-motion: reduce) { .desert-hero { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .desert-hero, .desert-hero::before, .desert-hero .dune { transition: none; }
+}
