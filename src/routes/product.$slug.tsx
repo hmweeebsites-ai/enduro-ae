@@ -123,8 +123,19 @@ function ProductPage() {
           {formatAED(price, lang)}{" "}
           <span className="text-sm text-muted-foreground">{t("per_pair")}</span>
         </p>
-        <p className="mt-6 whitespace-pre-line leading-relaxed text-muted-foreground">
-          {pick(p.description_en, p.description_ar)}
+        <p className="mt-6 leading-relaxed text-muted-foreground">
+          {pick(p.description_en, p.description_ar)
+            .split(/\n+/)
+            .filter((line) => line.trim())
+            .map((line, i) => (
+              <span
+                key={i}
+                dir={/[\u0600-\u06FF]/.test(line) ? "rtl" : "ltr"}
+                className={i ? "mt-3 block" : "block"}
+              >
+                {line}
+              </span>
+            ))}
         </p>
         {variants.length > 0 && (
           <div className="mt-8">
