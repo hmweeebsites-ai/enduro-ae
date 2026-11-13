@@ -58,6 +58,11 @@ function CartPage() {
                   </p>
                 )}
                 <p className="text-sm text-muted-foreground">{formatAED(price, lang)}</p>
+                {i.stockQuantity !== undefined && i.quantity >= i.stockQuantity && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Only {i.stockQuantity} available
+                  </p>
+                )}
                 <div className="mt-auto flex items-center justify-between">
                   <div className="inline-flex items-center border border-border">
                     <button
@@ -69,8 +74,9 @@ function CartPage() {
                     </button>
                     <span className="w-8 text-center text-sm">{i.quantity}</span>
                     <button
-                      className="p-2"
+                      className="p-2 disabled:opacity-30"
                       aria-label="Increase"
+                      disabled={i.quantity >= Math.min(20, i.stockQuantity ?? 20)}
                       onClick={() => setQty(i.productId, i.variantId, i.quantity + 1)}
                     >
                       <Plus className="h-3 w-3" />

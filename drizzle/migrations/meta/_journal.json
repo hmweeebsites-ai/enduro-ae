@@ -36,6 +36,20 @@
       "when": 1794591113286,
       "tag": "0004_cod_payment_pending_default",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794594348462,
+      "tag": "0005_add_product_inventory_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794594443829,
+      "tag": "0006_track_order_inventory_reservations",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { Product } from "@/lib/store";
+import { isLowStock } from "@/lib/inventory";
 
 export const Route = createFileRoute("/admin/products")({ component: Products });
 
@@ -53,6 +54,15 @@ function Products() {
                 <p className="font-semibold">{p.name_en}</p>
                 <p className="text-xs text-muted-foreground">
                   {p.product_images.length} media · {p.product_variants.length} variants
+                </p>
+                <p
+                  className={`mt-1 text-xs font-semibold ${isLowStock(p.stock_quantity) ? "text-destructive" : "text-muted-foreground"}`}
+                >
+                  {p.stock_quantity === 0
+                    ? "Stock: 0"
+                    : isLowStock(p.stock_quantity)
+                      ? `Low stock — only ${p.stock_quantity} left`
+                      : `Stock: ${p.stock_quantity}`}
                 </p>
               </div>
               <div className="flex gap-2 text-[10px] font-bold uppercase">

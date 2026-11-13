@@ -47,6 +47,8 @@ function OrderDetail() {
       toast.success("Saved");
       refetch();
       qc.invalidateQueries({ queryKey: ["admin"] });
+      qc.invalidateQueries({ queryKey: ["products"] });
+      qc.invalidateQueries({ queryKey: ["product"] });
     }
   };
   const msg = `Hello ${o.customer_name}, this is ENDURO.AE about your order ${o.order_number} (AED ${o.total}).`;
@@ -66,9 +68,9 @@ function OrderDetail() {
           {o.status !== "cancelled" && (
             <Button
               variant="destructive"
-              onClick={() => confirm("Cancel this order?") && upd({ status: "cancelled" })}
+              onClick={() => confirm("Cancel this order and return its items to stock?") && upd({ status: "cancelled" })}
             >
-              Cancel order
+              Cancel order & restock
             </Button>
           )}
         </div>

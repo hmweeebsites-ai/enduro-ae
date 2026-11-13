@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { useCart } from "@/lib/cart";
 import { useI18n } from "@/lib/i18n";
 import { formatAED } from "@/lib/pricing";
+import { hasAvailableStock } from "@/lib/inventory";
 import { type Product } from "@/lib/store";
 
 export function HomeProductCard({ p, price, images }: { p: Product; price: number; images: string[] }) {
@@ -14,6 +15,7 @@ export function HomeProductCard({ p, price, images }: { p: Product; price: numbe
     ? p.product_variants.map((v) => pick(v.name_en, v.name_ar)).join(", ")
     : `${t("colourway")}: ${pick(p.name_en, p.name_ar)}`;
   const description = pick(p.description_en, p.description_ar);
+  const available = hasAvailableStock(p);
 
   const onAdd = () => {
     if (p.product_variants.length) {
@@ -27,6 +29,7 @@ export function HomeProductCard({ p, price, images }: { p: Product; price: numbe
       name_en: p.name_en,
       name_ar: p.name_ar,
       image: imgs[0]?.url,
+      stockQuantity: p.stock_quantity,
       quantity: 1,
     });
     toast.success(t("added"));
@@ -56,7 +59,7 @@ export function HomeProductCard({ p, price, images }: { p: Product; price: numbe
               className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-500 group-hover:opacity-100"
             />
           )}
-          {!p.in_stock && (
+          {!available && (
             <span className="absolute start-3 top-3 bg-background px-2 py-1 text-[10px] font-bold uppercase">
               {t("out_of_stock")}
             </span>
@@ -79,11 +82,11 @@ export function HomeProductCard({ p, price, images }: { p: Product; price: numbe
       </Link>
       <button
         type="button"
-        disabled={!p.in_stock}
+        disabled={!available}
         onClick={onAdd}
         className="eyebrow mt-4 w-full border border-foreground py-2.5 transition-colors duration-300 hover:bg-foreground hover:text-background disabled:cursor-not-allowed disabled:opacity-40"
       >
-        {p.in_stock ? t("add_to_cart") : t("out_of_stock")}
+        {available ? t("add_to_cart") : t("out_of_stock")}
       </button>
     </article>
   );

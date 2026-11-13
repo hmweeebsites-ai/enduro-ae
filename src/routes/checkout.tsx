@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -39,6 +39,7 @@ function Checkout() {
   const { items, clear } = useCart();
   const { t, pick, lang } = useI18n();
   const { data: s } = useQuery(settingsQuery);
+  const qc = useQueryClient();
   const nav = useNavigate();
   const place = useServerFn(placeOrder);
   const pay = useServerFn(startZiinaPayment);
@@ -110,6 +111,8 @@ function Checkout() {
         },
       });
       clear();
+      void qc.invalidateQueries({ queryKey: ["products"] });
+      void qc.invalidateQueries({ queryKey: ["product"] });
       if (method === "ziina") {
         const p = await pay({
           data: { orderNumber: r.orderNumber, token: r.token, origin: window.location.origin },

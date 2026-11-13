@@ -9,6 +9,7 @@ export type CartItem = {
   variant_en?: string | undefined;
   variant_ar?: string | undefined;
   image?: string | undefined;
+  stockQuantity?: number | undefined;
   quantity: number;
 };
 type Ctx = {
@@ -41,14 +42,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const add = (i: CartItem) =>
     setItems((p) => {
       const ex = p.find((x) => same(x, i.productId, i.variantId));
+      const stock = i.stockQuantity ?? ex?.stockQuantity ?? 20;
+      const otherQuantity = p
+        .filter((x) => x.productId === i.productId && !same(x, i.productId, i.variantId))
+        .reduce((sum, x) => sum + x.quantity, 0);
+      const quantity = Math.min(20, stock - otherQuantity, (ex?.quantity ?? 0) + i.quantity);
+      if (quantity <= 0) return p;
       return ex
-        ? p.map((x) => (x === ex ? { ...x, quantity: Math.min(20, x.quantity + i.quantity) } : x))
-        : [...p, i];
+        ? p.map((x) => (x === ex ? { ...x, stockQuantity: stock, quantity } : x))
+        : [...p, { ...i, stockQuantity: stock, quantity }];
     });
   const setQty = (pid: string, vid: string | null, q: number) =>
-    setItems((p) =>
-      p.map((x) => (same(x, pid, vid) ? { ...x, quantity: Math.max(1, Math.min(20, q)) } : x)),
-    );
+    setItems((p) => {
+      const target = p.find((x) => same(x, pid, vid));
+      if (!target) return p;
+      const otherQuantity = p
+        .filter((x) => x.productId === pid && !same(x, pid, vid))
+        .reduce((sum, x) => sum + x.quantity, 0);
+      const maximum = Math.min(20, (target.stockQuantity ?? 20) - otherQuantity);
+      if (maximum < 1) return p;
+      return p.map((x) =>
+        same(x, pid, vid) ? { ...x, quantity: Math.max(1, Math.min(maximum, q)) } : x,
+      );
+    });
   const remove = (pid: string, vid: string | null) =>
     setItems((p) => p.filter((x) => !same(x, pid, vid)));
   return (

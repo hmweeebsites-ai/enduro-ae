@@ -37,6 +37,7 @@ const empty = {
   is_featured: false,
   is_published: true,
   in_stock: true,
+  stock_quantity: 10,
   sort_order: 100,
 };
 
@@ -74,6 +75,7 @@ function EditProduct() {
         is_featured: p.is_featured,
         is_published: p.is_published,
         in_stock: p.in_stock,
+        stock_quantity: p.stock_quantity,
         sort_order: p.sort_order,
       });
   }, [p]);
@@ -83,6 +85,7 @@ function EditProduct() {
     refetch();
     qc.invalidateQueries({ queryKey: ["admin"] });
     qc.invalidateQueries({ queryKey: ["products"] });
+    qc.invalidateQueries({ queryKey: ["product"] });
   };
 
   const save = async () => {
@@ -90,12 +93,21 @@ function EditProduct() {
       toast.error("English name is required");
       return;
     }
+    if (!Number.isInteger(f.stock_quantity) || f.stock_quantity < 0) {
+      toast.error("Stock quantity must be a whole number of 0 or more");
+      return;
+    }
     const slug = (f.slug || f.name_en)
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "");
     setBusy(true);
-    const row = { ...f, slug, updated_at: new Date().toISOString() };
+    const row = {
+      ...f,
+      slug,
+      in_stock: f.stock_quantity > 0 && f.in_stock,
+      updated_at: new Date().toISOString(),
+    };
     const r = isNew
       ? await supabase.from("products").insert(row).select("id").single()
       : await supabase.from("products").update(row).eq("id", id).select("id").single();
@@ -216,7 +228,11 @@ function EditProduct() {
   );
   const sw = (k: "is_featured" | "is_published" | "in_stock", label: string) => (
     <label className="flex items-center gap-3 text-sm">
-      <Switch checked={f[k]} onCheckedChange={(v) => setF({ ...f, [k]: v })} />
+      <Switch
+        checked={k === "in_stock" ? f.in_stock && f.stock_quantity > 0 : f[k]}
+        disabled={k === "in_stock" && f.stock_quantity === 0}
+        onCheckedChange={(v) => setF({ ...f, [k]: v })}
+      />
       {label}
     </label>
   );
@@ -240,6 +256,36 @@ function EditProduct() {
             value={f.sort_order}
             onChange={(e) => setF({ ...f, sort_order: Number(e.target.value) })}
           />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="stock-quantity">Available stock quantity</Label>
+          <Input
+            id="stock-quantity"
+            type="number"
+            min={0}
+            step={1}
+            inputMode="numeric"
+            value={f.stock_quantity}
+            onChange={(e) => {
+              const stockQuantity = Number(e.target.value);
+              setF({
+                ...f,
+                stock_quantity: stockQuantity,
+                in_stock: stockQuantity === 0 ? false : f.in_stock,
+              });
+            }}
+          />
+          {f.stock_quantity === 0 ? (
+            <p className="text-xs font-semibold text-destructive">
+              Out of stock — customers cannot add this product to their cart.
+            </p>
+          ) : (
+            f.stock_quantity <= 3 && (
+              <p className="text-xs font-semibold text-destructive">
+                Low stock — only {f.stock_quantity} remaining.
+              </p>
+            )
+          )}
         </div>
       </div>
       <div className="mt-6 flex flex-wrap gap-6">

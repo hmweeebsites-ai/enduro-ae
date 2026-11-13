@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { useI18n } from "@/lib/i18n";
 import { FIXED_PRICE_AED, formatAED } from "@/lib/pricing";
+import { hasAvailableStock } from "@/lib/inventory";
 import { productQuery, settingsQuery } from "@/lib/store";
 
 export const Route = createFileRoute("/product/$slug")({
@@ -49,6 +50,7 @@ function ProductPage() {
   const variants = p.product_variants;
   const v = variants.find((x) => x.id === variantId);
   const needVariant = variants.length > 0 && !v;
+  const available = hasAvailableStock(p);
 
   const doAdd = () => {
     if (needVariant) {
@@ -64,6 +66,7 @@ function ProductPage() {
       variant_en: v?.name_en,
       variant_ar: v?.name_ar,
       image: media.find((m) => m.kind === "image")?.url,
+      stockQuantity: p.stock_quantity,
       quantity: qty,
     });
     return true;
@@ -166,15 +169,16 @@ function ProductPage() {
             </button>
             <span className="w-10 text-center">{qty}</span>
             <button
-              className="p-3"
+              className="p-3 disabled:opacity-30"
               aria-label="Increase"
-              onClick={() => setQty(Math.min(20, qty + 1))}
+              disabled={qty >= Math.min(20, p.stock_quantity)}
+              onClick={() => setQty(Math.min(20, p.stock_quantity, qty + 1))}
             >
               <Plus className="h-4 w-4" />
             </button>
           </div>
         </div>
-        {p.in_stock ? (
+        {available ? (
           <div className="mt-8 grid gap-3">
             <Button
               size="lg"

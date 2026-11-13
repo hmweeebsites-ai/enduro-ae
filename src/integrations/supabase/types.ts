@@ -105,6 +105,7 @@ export type Database = {
           emirate: string
           id: string
           internal_notes: string | null
+          inventory_reserved: boolean
           is_seen: boolean
           lang: string
           order_number: string
@@ -130,6 +131,7 @@ export type Database = {
           emirate: string
           id?: string
           internal_notes?: string | null
+          inventory_reserved?: boolean
           is_seen?: boolean
           lang?: string
           order_number?: string
@@ -155,6 +157,7 @@ export type Database = {
           emirate?: string
           id?: string
           internal_notes?: string | null
+          inventory_reserved?: boolean
           is_seen?: boolean
           lang?: string
           order_number?: string
@@ -250,6 +253,7 @@ export type Database = {
           name_en: string
           slug: string
           sort_order: number
+          stock_quantity: number
           updated_at: string
         }
         Insert: {
@@ -264,6 +268,7 @@ export type Database = {
           name_en: string
           slug: string
           sort_order?: number
+          stock_quantity?: number
           updated_at?: string
         }
         Update: {
@@ -278,6 +283,7 @@ export type Database = {
           name_en?: string
           slug?: string
           sort_order?: number
+          stock_quantity?: number
           updated_at?: string
         }
         Relationships: []
@@ -357,6 +363,13 @@ export type Database = {
     }
     Functions: {
       admin_exists: { Args: never; Returns: boolean }
+      create_order_with_stock: {
+        Args: { p_items: Json; p_order: Json }
+        Returns: {
+          access_token: string
+          order_number: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
