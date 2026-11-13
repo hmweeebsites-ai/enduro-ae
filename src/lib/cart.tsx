@@ -1,4 +1,6 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
+
+import { CartCtx } from "./cart-context";
 
 export type CartItem = {
   productId: string;
@@ -13,15 +15,6 @@ export type CartItem = {
   unitPrice?: number | undefined;
   quantity: number;
 };
-type Ctx = {
-  items: CartItem[];
-  add: (i: CartItem) => void;
-  setQty: (pid: string, vid: string | null, q: number) => void;
-  remove: (pid: string, vid: string | null) => void;
-  clear: () => void;
-  count: number;
-};
-const CartCtx = createContext<Ctx | null>(null);
 const KEY = "enduro-cart-v1";
 
 export function CartProvider({ children }: { children: ReactNode }) {

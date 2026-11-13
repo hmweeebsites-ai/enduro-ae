@@ -41,3 +41,4 @@ use the editor.
 - Admin = `user_roles` admin row; admin rows are granted only via backend; login checks has_role.
 - UI strings live in `src/lib/i18n.tsx`; RTL set on <html> from language.
 - Keep the language context in a separate non-component module so dictionary/provider hot updates do not disconnect mounted consumers.
+- Keep the cart context in `cart-context.ts` (non-component module) for the same hot-update reason.
