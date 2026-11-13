@@ -12,7 +12,8 @@ import horseRiderHero from "@/assets/enduro-horse-rider-hero.jpg.asset.json";
 import riderBrandStory from "@/assets/enduro-rider-brand-story.jpg.asset.json";
 import heroClearOriginal from "@/assets/enduro-hero-original-clear.jpeg.asset.json";
 import heroSunOriginal from "@/assets/enduro-hero-original-sun.jpeg.asset.json";
-import { allocateHomeProductPhotos, createPhotoAllocator } from "@/lib/home-media";
+import { createPhotoAllocator } from "@/lib/home-media";
+import { productCardPhotos } from "@/lib/product-card-media";
 import {
   LIFESTYLE,
   productsQuery,
@@ -52,7 +53,9 @@ function Home() {
     .flatMap((p) => p.product_images.filter((m) => m.kind === "video"))
     .slice(0, 2);
   const take = createPhotoAllocator([horseRiderHero.url, riderBrandStory.url, heroClearOriginal.url, heroSunOriginal.url]);
-  const cards = allocateHomeProductPhotos(products, take);
+  const cards = products.map((product) => ({ product, images: productCardPhotos(product) }));
+  // Gallery uniqueness must never suppress a product's own assigned photo.
+  take(cards.flatMap((card) => card.images));
   const storyImage = take(LIFESTYLE.slice(1, 2))[0];
   const lifestyle = take([...(videos.length ? [] : LIFESTYLE.slice(0, 1)), ...LIFESTYLE.slice(2, 3)]);
   const riderGallery = take(LIFESTYLE);

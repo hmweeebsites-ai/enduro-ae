@@ -1,16 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { allocateHomeProductPhotos, createPhotoAllocator, originalPhotoKey } from "./home-media";
-import type { Product } from "./store";
+import { createPhotoAllocator, originalPhotoKey } from "./home-media";
 
 const asset = (id: string, name: string) => `/__l5e/assets-v1/${id}/${name}`;
 describe("homepage original photo uniqueness", () => {
-  it("keeps every product record when two records share a photograph", () => {
-    const products = ["first", "second"].map((id) => ({ id, product_images: [{ kind: "image", url: "/same-original.jpg" }] })) as Product[];
-    const cards = allocateHomeProductPhotos(products, createPhotoAllocator());
-    expect(cards.map((card) => card.product.id)).toEqual(["first", "second"]);
-    expect(cards.flatMap((card) => card.images)).toEqual(["/same-original.jpg"]);
-    expect(products[1]?.product_images[0]?.url).toBe("/same-original.jpg");
-  });
   it("displays the repeated White photochromic original only once", () => {
     const take = createPhotoAllocator();
     expect(take([asset("a480d328-d786-4bad-8e21-cb1c50fd5371", "enduro-04.jpg"), asset("e24cccee-bceb-4571-a8d3-08bc571564c8", "enduro-24.jpg")])).toHaveLength(1);

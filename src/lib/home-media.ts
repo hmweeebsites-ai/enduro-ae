@@ -1,5 +1,3 @@
-import type { Product } from "@/lib/store";
-
 // Confirmed against the original files: identical pixels/re-encoded copies,
 // not just similarly shaped sunglasses. Different colourways stay distinct.
 const ORIGINAL_GROUPS = [
@@ -25,20 +23,4 @@ export function createPhotoAllocator(reserved: string[] = []) {
     used.add(key);
     return true;
   });
-}
-
-export function allocateHomeProductPhotos(products: Product[], take: ReturnType<typeof createPhotoAllocator>) {
-  // Reserve each product's primary before secondary photos, keeping ownership.
-  const cards = products.map((product) => ({
-    product,
-    images: take(product.product_images.filter((m) => m.kind === "image").map((m) => m.url).slice(0, 1)),
-  }));
-  for (const card of cards) {
-    const remaining = card.product.product_images.filter((m) => m.kind === "image").map((m) => m.url).slice(1);
-    for (const url of remaining) {
-      if (card.images.length >= 2) break;
-      card.images.push(...take([url]));
-    }
-  }
-  return cards;
 }

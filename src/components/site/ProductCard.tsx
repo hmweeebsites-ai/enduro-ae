@@ -3,28 +3,29 @@ import { toast } from "sonner";
 import { useCart } from "@/lib/cart";
 import { useI18n } from "@/lib/i18n";
 import { formatAED } from "@/lib/pricing";
-import { firstImage, type Product } from "@/lib/store";
+import { type Product } from "@/lib/store";
+import { productCardPhotos } from "@/lib/product-card-media";
 
 export function ProductCard({ p, price }: { p: Product; price: number }) {
   const { pick, lang, t } = useI18n();
-  const imgs = p.product_images.filter((m) => m.kind === "image");
+  const imgs = productCardPhotos(p);
   const { add } = useCart();
   const nav = useNavigate();
   const onAdd = () => {
     if (p.product_variants?.length) { void nav({ to: "/product/$slug", params: { slug: p.slug } }); return; }
-    add({ productId: p.id, variantId: null, slug: p.slug, name_en: p.name_en, name_ar: p.name_ar, image: imgs[0]?.url, quantity: 1 });
+    add({ productId: p.id, variantId: null, slug: p.slug, name_en: p.name_en, name_ar: p.name_ar, image: imgs[0], quantity: 1 });
     toast.success(t("added"));
   };
   return (
     <div>
     <Link to="/product/$slug" params={{ slug: p.slug }} className="group block">
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-        {firstImage(p) ? (
+        {imgs[0] ? (
           <img
-            src={firstImage(p)}
+            src={imgs[0]}
             alt={pick(p.name_en, p.name_ar)}
             loading="lazy"
-            className="h-full w-full object-cover transition-all duration-700 group-hover:scale-105"
+            className="h-full w-full object-contain transition-all duration-700"
           />
         ) : (
           <div className="flex h-full items-center justify-center font-display text-muted-foreground">
@@ -33,10 +34,10 @@ export function ProductCard({ p, price }: { p: Product; price: number }) {
         )}
         {imgs[1] && (
           <img
-            src={imgs[1].url}
+            src={imgs[1]}
             alt=""
             loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+            className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-500 group-hover:opacity-100"
           />
         )}
         {!p.in_stock && (
