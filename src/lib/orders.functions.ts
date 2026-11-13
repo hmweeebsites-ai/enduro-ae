@@ -31,6 +31,17 @@ async function admin() {
   return supabaseAdmin;
 }
 
+/** Ziina is offered only when the admin enabled it AND the real API key + webhook secret are configured. */
+function ziinaConfigured() {
+  return Boolean(process.env["ZIINA_API_KEY"] && process.env["ZIINA_WEBHOOK_SECRET"]);
+}
+
+export const getPaymentAvailability = createServerFn({ method: "GET" }).handler(async () => {
+  const db = await admin();
+  const { data: s } = await db.from("store_settings").select("cod_enabled, ziina_enabled").eq("id", 1).single();
+  return { cod: Boolean(s?.cod_enabled), ziina: Boolean(s?.ziina_enabled) && ziinaConfigured(), ziinaConfigured: ziinaConfigured() };
+});
+
 export const placeOrder = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => orderInput.parse(d))
   .handler(async ({ data }) => {
@@ -42,7 +53,7 @@ export const placeOrder = createServerFn({ method: "POST" })
     if (!(data.emirate in fees)) throw new Error("We don't deliver to this emirate");
     if (data.payment_method === "cod" && !s.cod_enabled)
       throw new Error("Cash on delivery is not available");
-    if (data.payment_method === "ziina" && (!s.ziina_enabled || !process.env["ZIINA_API_KEY"]))
+    if (data.payment_method === "ziina" && (!s.ziina_enabled || !ziinaConfigured()))
       throw new Error("Online payment is not available yet");
 
     const ids = [...new Set(data.items.map((i) => i.productId))];
@@ -91,7 +102,7 @@ export const placeOrder = createServerFn({ method: "POST" })
         address: data.address,
         delivery_notes: data.delivery_notes || null,
         payment_method: data.payment_method,
-        payment_status: data.payment_method === "ziina" ? "pending" : "unpaid",
+        payment_status: "pending",
         subtotal: t.subtotal,
         delivery_fee: t.deliveryFee,
         total: t.total,

@@ -8,12 +8,20 @@ export const STATUSES = [
   "cancelled",
 ] as const;
 export const STATUS_EN: Record<string, string> = {
-  received: "Order Received",
-  confirmed: "Confirmed",
-  preparing: "Preparing",
+  received: "New",
+  confirmed: "Processing — Confirmed",
+  preparing: "Processing — Preparing",
   shipped: "Shipped",
-  out_for_delivery: "Out for Delivery",
+  out_for_delivery: "Shipped — Out for delivery",
   delivered: "Delivered",
   cancelled: "Cancelled",
 };
-export const PAY_STATUSES = ["unpaid", "pending", "paid", "failed", "refunded"] as const;
+export const PAY_STATUSES = ["pending", "paid", "failed", "refunded"] as const;
+export const PAY_STATUS_EN: Record<string, string> = {
+  unpaid: "Pending",
+  pending: "Pending",
+  paid: "Paid",
+  failed: "Failed",
+  refunded: "Refunded",
+};
+export const PAY_METHOD_EN: Record<string, string> = { cod: "Cash on Delivery", ziina: "Ziina" };

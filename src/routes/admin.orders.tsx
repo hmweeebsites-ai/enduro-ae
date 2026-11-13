@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { STATUSES, STATUS_EN } from "@/components/admin/labels";
+import { STATUSES, STATUS_EN, PAY_METHOD_EN, PAY_STATUS_EN } from "@/components/admin/labels";
 import { formatAED, normalizePhone } from "@/lib/pricing";
 
 export const Route = createFileRoute("/admin/orders")({ component: Orders });
@@ -96,7 +96,7 @@ function Orders() {
                 <td className="p-3">{o.phone}</td>
                 <td className="p-3">{STATUS_EN[o.status]}</td>
                 <td className="p-3">
-                  {o.payment_method.toUpperCase()} · {o.payment_status}
+                  {PAY_METHOD_EN[o.payment_method] ?? o.payment_method} · {PAY_STATUS_EN[o.payment_status] ?? o.payment_status}
                 </td>
                 <td className="p-3">{formatAED(Number(o.total))}</td>
                 <td className="p-3 text-muted-foreground">

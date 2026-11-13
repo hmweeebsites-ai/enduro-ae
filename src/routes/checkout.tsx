@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/cart";
 import { EMIRATE_AR, useI18n } from "@/lib/i18n";
-import { placeOrder, startZiinaPayment } from "@/lib/orders.functions";
+import { getPaymentAvailability, placeOrder, startZiinaPayment } from "@/lib/orders.functions";
 import { calcTotals, FIXED_PRICE_AED, formatAED, isValidUaeMobile } from "@/lib/pricing";
 import { settingsQuery } from "@/lib/store";
 
@@ -57,7 +57,8 @@ function Checkout() {
 
   const fees = (s?.delivery_fees ?? {}) as Record<string, number>;
   const emirates = Object.keys(fees);
-  const methods = [s?.cod_enabled && "cod", s?.ziina_enabled && "ziina"].filter(Boolean) as (
+  const { data: pay } = useQuery({ queryKey: ["payment-availability"], queryFn: () => getPaymentAvailability() });
+  const methods = [pay?.cod && "cod", pay?.ziina && "ziina"].filter(Boolean) as (
     "cod" | "ziina"
   )[];
   useEffect(() => {

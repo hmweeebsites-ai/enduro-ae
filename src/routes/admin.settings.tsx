@@ -139,8 +139,9 @@ function SettingsPage() {
           Ziina online payment
         </label>
         <p className="text-xs text-muted-foreground">
-          Ziina only works once the Ziina API key is connected. Until then, keep it off — checkout
-          will refuse online payment.
+          Ziina stays hidden from customers until the real Ziina account is activated and its API
+          key and webhook secret are connected — even if this switch is on. Orders are marked paid
+          only after Ziina confirms the payment.
         </p>
       </section>
       <section className="mt-10 grid gap-3">

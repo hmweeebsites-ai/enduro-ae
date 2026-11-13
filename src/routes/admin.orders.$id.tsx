@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { PAY_STATUSES, STATUSES, STATUS_EN } from "@/components/admin/labels";
+import { PAY_METHOD_EN, PAY_STATUSES, PAY_STATUS_EN, STATUSES, STATUS_EN } from "@/components/admin/labels";
 import { formatAED } from "@/lib/pricing";
 import { settingsQuery, waLink } from "@/lib/store";
 
@@ -104,19 +104,26 @@ function OrderDetail() {
             </select>
           </label>
           <label className="grid gap-1">
-            <span className="text-xs font-bold uppercase tracking-widest">
-              Payment ({o.payment_method === "cod" ? "Cash on delivery" : "Ziina"})
-            </span>
+            <span className="text-xs font-bold uppercase tracking-widest">Payment method</span>
+            <span className="text-base font-semibold">{PAY_METHOD_EN[o.payment_method] ?? o.payment_method}</span>
+            <span className="mt-2 text-xs font-bold uppercase tracking-widest">Payment status</span>
             <select
-              value={o.payment_status}
+              value={o.payment_status === "unpaid" ? "pending" : o.payment_status}
               disabled={o.payment_method === "ziina"}
               onChange={(e) => upd({ payment_status: e.target.value })}
               className="h-10 border border-input bg-background px-3"
             >
               {PAY_STATUSES.map((x) => (
-                <option key={x}>{x}</option>
+                <option key={x} value={x}>
+                  {PAY_STATUS_EN[x]}
+                </option>
               ))}
             </select>
+            {o.payment_method === "cod" && (
+              <span className="text-xs text-muted-foreground">
+                Keep as Pending until the cash is collected, then set to Paid.
+              </span>
+            )}
             {o.payment_method === "ziina" && (
               <span className="text-xs text-muted-foreground">
                 Set automatically from verified Ziina confirmation. Ref:{" "}
