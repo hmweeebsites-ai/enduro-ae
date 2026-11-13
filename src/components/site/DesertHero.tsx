@@ -17,7 +17,7 @@ export function DesertHero({ price }: { price: number }) {
     return () => clearTimeout(t);
   }, []);
   return (
-    <section data-mode={mode} className="desert-hero relative isolate flex min-h-[100svh] flex-col overflow-hidden">
+    <section data-mode={mode} className="desert-hero relative isolate flex min-h-[calc(100svh-5rem)] flex-col overflow-hidden">
       <svg aria-hidden="true" className="dune dune-back absolute bottom-[14%] left-0 h-[34%] w-[120%]" viewBox="0 0 1200 300" preserveAspectRatio="none">
         <path d="M0 180 C200 90 380 150 560 110 C760 60 960 160 1200 100 L1200 300 L0 300Z" fill="var(--dune-1)" />
       </svg>
@@ -51,11 +51,6 @@ export function DesertHero({ price }: { price: number }) {
               </svg>
             </div>
           </div>
-        </div>
-
-        <div className="fade-up mb-5">
-          <p className="text-sm font-bold uppercase tracking-[0.3em] text-desert-ink md:text-base">Clear indoors. Dark in sunlight.</p>
-          <p dir="rtl" lang="ar" className="mt-2 text-sm text-desert-ink/75">شفافة داخل الأماكن، وتصبح داكنة تحت أشعة الشمس.</p>
         </div>
 
         <div role="radiogroup" aria-label="Lens type" className="fade-up mb-10 inline-flex rounded-full border border-desert-ink/20 bg-background/40 p-1 shadow-card backdrop-blur">
