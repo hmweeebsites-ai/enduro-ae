@@ -1,10 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import horseRiderHero from "@/assets/enduro-horse-rider-hero.jpg.asset.json";
-import riderBrandStory from "@/assets/enduro-rider-brand-story.jpg.asset.json";
-import { LIFESTYLE } from "@/lib/store";
 
-export function RiderGallery() {
-  const imgs = [horseRiderHero.url, ...LIFESTYLE, riderBrandStory.url];
+export function RiderGallery({ imgs }: { imgs: string[] }) {
   return (
     <section className="bg-ink py-20 text-ink-foreground">
       <div className="mx-auto max-w-7xl px-4 md:px-8">

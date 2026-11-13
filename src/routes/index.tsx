@@ -10,9 +10,11 @@ import { useI18n } from "@/lib/i18n";
 import { FIXED_PRICE_AED } from "@/lib/pricing";
 import horseRiderHero from "@/assets/enduro-horse-rider-hero.jpg.asset.json";
 import riderBrandStory from "@/assets/enduro-rider-brand-story.jpg.asset.json";
+import heroClearOriginal from "@/assets/enduro-hero-original-clear.jpeg.asset.json";
+import heroSunOriginal from "@/assets/enduro-hero-original-sun.jpeg.asset.json";
+import { allocateHomeProductPhotos, createPhotoAllocator } from "@/lib/home-media";
 import {
   LIFESTYLE,
-  PHOTOCHROMIC_IMG,
   productsQuery,
   reviewsQuery,
   settingsQuery,
@@ -49,24 +51,17 @@ function Home() {
   const videos = products
     .flatMap((p) => p.product_images.filter((m) => m.kind === "video"))
     .slice(0, 2);
-  const insta = [
-    ...LIFESTYLE,
-    ...products
-      .slice(0, 4)
-      .map((p) => p.product_images[0]?.url)
-      .filter(Boolean),
-  ] as string[];
+  const take = createPhotoAllocator([horseRiderHero.url, riderBrandStory.url, heroClearOriginal.url, heroSunOriginal.url]);
+  const cards = allocateHomeProductPhotos(products, take);
+  const storyImage = take(LIFESTYLE.slice(1, 2))[0];
+  const lifestyle = take([...(videos.length ? [] : LIFESTYLE.slice(0, 1)), ...LIFESTYLE.slice(2, 3)]);
+  const riderGallery = take(LIFESTYLE);
+  const insta = take(products.flatMap((p) => p.product_images.filter((m) => m.kind === "image").map((m) => m.url)));
 
   return (
     <>
       <section className="relative isolate h-[88svh] min-h-[560px] overflow-hidden bg-ink">
         <div className="hero-fade-in absolute inset-0 motion-reduce:animate-none">
-          <img
-            src={horseRiderHero.url}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 hidden h-full w-full scale-110 object-cover blur-2xl md:block"
-          />
           <img
             src={horseRiderHero.url}
             alt="Endurance rider wearing sports sunglasses beside a brown horse"
@@ -134,8 +129,8 @@ function Home() {
           </div>
         </div>
         <div className="mt-10 grid grid-cols-2 items-stretch gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
-          {products.map((p) => (
-            <HomeProductCard key={p.id} p={p} price={price} />
+          {cards.map(({ product: p, images }) => (
+            <HomeProductCard key={p.id} p={p} price={price} images={images} />
           ))}
         </div>
       </section>
@@ -173,7 +168,7 @@ function Home() {
 
       <section className="grid bg-ink text-ink-foreground md:grid-cols-2">
         <img
-          src={LIFESTYLE[1]}
+          src={storyImage}
           alt="Endurance rider"
           className="h-[480px] w-full object-cover md:h-full"
           loading="lazy"
@@ -204,30 +199,12 @@ function Home() {
                 className="aspect-[4/5] w-full bg-muted object-cover"
               />
             ))
-          ) : (
-            <img
-              src={LIFESTYLE[0]}
-              alt="Rider on track"
-              loading="lazy"
-              className="aspect-[4/5] w-full object-cover"
-            />
-          )}
-          <img
-            src={PHOTOCHROMIC_IMG}
-            alt="Photochromic lens outdoor and indoor"
-            loading="lazy"
-            className="aspect-[4/5] w-full object-cover"
-          />
-          <img
-            src={LIFESTYLE[2]}
-            alt="Rider galloping"
-            loading="lazy"
-            className="aspect-[4/5] w-full object-cover"
-          />
+          ) : null}
+          {lifestyle.map((url) => <img key={url} src={url} alt="Endurance rider" loading="lazy" className="aspect-[4/5] w-full object-cover" />)}
         </div>
       </section>
 
-      <RiderGallery />
+      <RiderGallery imgs={riderGallery} />
       <HowToOrder />
 
       {reviews.length > 0 && (

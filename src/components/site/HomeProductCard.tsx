@@ -3,9 +3,9 @@ import { toast } from "sonner";
 import { useCart } from "@/lib/cart";
 import { useI18n } from "@/lib/i18n";
 import { formatAED } from "@/lib/pricing";
-import { firstImage, type Product } from "@/lib/store";
+import { type Product } from "@/lib/store";
 
-export function HomeProductCard({ p, price }: { p: Product; price: number }) {
+export function HomeProductCard({ p, price, images }: { p: Product; price: number; images: string[] }) {
   const { pick, lang, t } = useI18n();
   const imgs = p.product_images.filter((m) => m.kind === "image");
   const { add } = useCart();
@@ -36,9 +36,9 @@ export function HomeProductCard({ p, price }: { p: Product; price: number }) {
     <article className="group flex h-full flex-col" data-product-id={p.id}>
       <Link to="/product/$slug" params={{ slug: p.slug }} className="block flex-1">
         <div className="relative aspect-[4/3] overflow-hidden border border-border/60 bg-muted transition-colors duration-500 group-hover:border-foreground/30">
-          {firstImage(p) ? (
+          {images[0] ? (
             <img
-              src={firstImage(p)}
+              src={images[0]}
               alt={pick(p.name_en, p.name_ar)}
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
@@ -48,9 +48,9 @@ export function HomeProductCard({ p, price }: { p: Product; price: number }) {
               ENDURO
             </div>
           )}
-          {imgs[1] && (
+          {images[1] && (
             <img
-              src={imgs[1].url}
+              src={images[1]}
               alt=""
               loading="lazy"
               className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"

@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Allocate homepage photos once by original identity, reserving hero originals and product-owned photos before galleries; keep all product cards/records, and only group visually audited copies so distinct angles and colourways survive.
 - Mount the session-gated intro in the public root shell, not the home page, so direct entry to any public page shows it once.
 - The hero lens switch crossfades background-removed derivatives in a shared object-contain frame; background removal is approved, but never recolor, distort, or overlay tint on the sunglasses, and retain the original photo assets.
 - Order totals are computed only in `placeOrder` server fn from DB settings; never trust client prices.

@@ -1,4 +1,5 @@
 # ENDURO.AE roadmap
+- [x] Audit homepage photo originals, deduplicate gallery/collection appearances, and verify desktop/mobile without changing product records
 - [x] Redesign homepage collection with category filters and detailed responsive product cards; test filters, cart, and mobile
 - [x] Show every published product in the homepage grid and remove VIEW ALL
 - [x] Remove approved hero photo backgrounds and tighten product/toggle/price spacing; verify mobile and desktop
