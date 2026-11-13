@@ -252,6 +252,9 @@
 @property --desert-sun { syntax: "<color>"; inherits: true; initial-value: oklch(0.9 0.15 75); }
 @property --dune-1 { syntax: "<color>"; inherits: true; initial-value: oklch(0.8 0.09 62); }
 .desert-hero {
+  --hero-moon-light: oklch(0.97 0.012 85);
+  --hero-moon-shade: oklch(0.75 0.016 78);
+  --hero-moon-halo: oklch(0.97 0.012 85 / 0.16);
   --hero-indoor-backdrop: linear-gradient(165deg, oklch(0.89 0.012 80) 0%, oklch(0.86 0.014 78) 55%, oklch(0.83 0.016 75) 100%);
   --desert-ink: oklch(0.3 0.05 45);
   --desert-sky-top: oklch(0.94 0.035 75);
@@ -274,6 +277,29 @@
   transition: opacity 2.4s ease-in-out;
 }
 .desert-hero[data-mode="sun"]::before { opacity: 0; }
+.desert-hero::after {
+  content: "";
+  position: absolute;
+  top: 38%;
+  right: 8%;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse 55% 65% at 94% 43%, var(--hero-moon-shade) 70%, var(--hero-moon-light) 76%);
+  box-shadow: 0 0 18px 4px var(--hero-moon-halo);
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity 2.4s ease-in-out, transform 2.4s ease-in-out;
+}
+.desert-hero[data-mode="clear"]::after {
+  opacity: 0.8;
+  transform: translateY(0);
+}
+@media (min-width: 768px) {
+  .desert-hero::after { right: 20%; width: 44px; height: 44px; }
+}
 .desert-hero[data-mode="sun"] .dune { opacity: 1; }
 .desert-hero[data-mode="sun"] {
   --desert-ink: oklch(0.12 0.01 50);
@@ -290,5 +316,5 @@
 @keyframes time-in { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @utility time-in { animation: time-in 0.8s cubic-bezier(.2,.7,.2,1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .desert-hero, .desert-hero::before, .desert-hero .dune { transition: none; }
+  .desert-hero, .desert-hero::before, .desert-hero::after, .desert-hero .dune { transition: none; }
 }
