@@ -44,6 +44,7 @@ const dict = {
   variant: ["Option", "الخيار"],
   added: ["Added to cart", "أضيف إلى السلة"],
   all_eyewear: ["All eyewear", "جميع النظارات"],
+  colourway: ["Colourway", "اللون"],
   cart_empty: ["Your cart is empty.", "سلتك فارغة."],
   subtotal: ["Subtotal", "المجموع الفرعي"],
   delivery: ["Delivery", "التوصيل"],

@@ -1,8 +1,9 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Instagram, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ProductCard } from "@/components/site/ProductCard";
+import { HomeProductCard } from "@/components/site/HomeProductCard";
 import { RiderGallery, HowToOrder, Faq } from "@/components/site/HomeExtras";
 import { DesertHero } from "@/components/site/DesertHero";
 import { useI18n } from "@/lib/i18n";
@@ -44,6 +45,7 @@ function Home() {
   const { data: reviews = [] } = useQuery(reviewsQuery);
   const { data: s } = useQuery(settingsQuery);
   const price = Number(s?.unit_price ?? FIXED_PRICE_AED);
+  const [category, setCategory] = useState<"All" | "Sunglasses">("All");
   const videos = products
     .flatMap((p) => p.product_images.filter((m) => m.kind === "video"))
     .slice(0, 2);
@@ -107,11 +109,33 @@ function Home() {
 
       <DesertHero price={price} />
 
-      <section id="collection" className="mx-auto max-w-7xl px-4 py-20 md:px-8">
-        <h2 className="text-4xl uppercase md:text-6xl">{t("all_eyewear")}</h2>
-        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
+      <section id="collection" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 md:px-8">
+        <div className="flex flex-col gap-8 border-b border-border pb-8 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="eyebrow text-muted-foreground">ENDURO.AE</p>
+            <h2 className="mt-3 text-4xl uppercase md:text-6xl">{t("all_eyewear")}</h2>
+          </div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Product categories">
+            {(["All", "Sunglasses"] as const).map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={category === c}
+                onClick={() => setCategory(c)}
+                className={`eyebrow border px-4 py-2.5 transition-colors duration-300 ${
+                  category === c
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border bg-transparent hover:border-foreground"
+                }`}
+              >
+                {c} <span className="ml-1 opacity-60">{products.length}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="mt-10 grid grid-cols-2 items-stretch gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
           {products.map((p) => (
-            <ProductCard key={p.id} p={p} price={price} />
+            <HomeProductCard key={p.id} p={p} price={price} />
           ))}
         </div>
       </section>

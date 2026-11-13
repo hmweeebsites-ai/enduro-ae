@@ -1,4 +1,5 @@
 # ENDURO.AE roadmap
+- [x] Redesign homepage collection with category filters and detailed responsive product cards; test filters, cart, and mobile
 - [x] Show every published product in the homepage grid and remove VIEW ALL
 - [x] Remove approved hero photo backgrounds and tighten product/toggle/price spacing; verify mobile and desktop
 - [x] Show the centered logo intro on first entry across public pages
