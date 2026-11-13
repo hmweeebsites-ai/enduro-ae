@@ -1,20 +1,14 @@
-import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
 import clearImage from "@/assets/enduro-hero-clear-cutout.png";
 import sunImage from "@/assets/enduro-hero-clear-darkened.png";
 import eveningSky from "@/assets/enduro-clear-evening-sky.jpg";
 
 export function DesertHero({ price }: { price: number }) {
   const [mode, setModeState] = useState<"sun" | "clear">("sun");
-  const touched = useRef(false);
-  const setMode = (m: "sun" | "clear") => {
-    touched.current = true;
-    setModeState(m);
-  };
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setInterval(() => {
-      if (!touched.current) setModeState((m) => (m === "sun" ? "clear" : "sun"));
+      setModeState((m) => (m === "sun" ? "clear" : "sun"));
     }, 4500);
     return () => clearInterval(t);
   }, []);
@@ -53,16 +47,6 @@ export function DesertHero({ price }: { price: number }) {
               <img src={sunImage} alt="ENDURO sports sunglasses with dark smoke lenses" aria-hidden={mode !== "sun"} width={1377} height={427} decoding="async" className={`col-start-1 row-start-1 h-full w-full object-contain transition-opacity duration-[2400ms] ease-in-out motion-reduce:transition-none ${mode === "sun" ? "opacity-100" : "opacity-0"}`} />
             </div>
           </div>
-        </div>
-
-        <div role="radiogroup" aria-label="Lens type" className="fade-up mb-8 inline-flex rounded-full border border-desert-ink/20 bg-background/40 p-1 shadow-card backdrop-blur">
-          {(["clear", "sun"] as const).map((m) => {
-            return (
-            <Button variant="ghost" key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`inline-flex h-auto min-w-28 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.25em] transition-all duration-300 ${mode === m ? "bg-desert-ink text-desert-sky shadow-lg hover:bg-desert-ink hover:text-desert-sky" : "text-desert-ink/70 hover:text-desert-ink"}`}>
-              {m}
-            </Button>
-            );
-          })}
         </div>
 
         <div className="fade-up mb-12 flex flex-col items-center gap-5 md:mb-16">
