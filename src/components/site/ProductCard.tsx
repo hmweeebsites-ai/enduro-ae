@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useCart } from "@/lib/cart";
 import { useI18n } from "@/lib/i18n";
-import { formatAED } from "@/lib/pricing";
+import { productPrice, formatAED } from "@/lib/pricing";
 import { hasAvailableStock } from "@/lib/inventory";
 import { type Product } from "@/lib/store";
 import { productCardPhotos } from "@/lib/product-card-media";
@@ -15,7 +15,7 @@ export function ProductCard({ p, price }: { p: Product; price: number }) {
   const available = hasAvailableStock(p);
   const onAdd = () => {
     if (p.product_variants?.length) { void nav({ to: "/product/$slug", params: { slug: p.slug } }); return; }
-    add({ productId: p.id, variantId: null, slug: p.slug, name_en: p.name_en, name_ar: p.name_ar, image: imgs[0], stockQuantity: p.stock_quantity, quantity: 1 });
+    add({ unitPrice: productPrice(p, price), productId: p.id, variantId: null, slug: p.slug, name_en: p.name_en, name_ar: p.name_ar, image: imgs[0], stockQuantity: p.stock_quantity, quantity: 1 });
     toast.success(t("added"));
   };
   return (
@@ -50,7 +50,7 @@ export function ProductCard({ p, price }: { p: Product; price: number }) {
       </div>
       <div className="mt-4 flex items-start justify-between gap-4">
         <h3 className="font-sans text-sm font-semibold">{pick(p.name_en, p.name_ar)}</h3>
-        <span className="whitespace-nowrap text-sm">{formatAED(price, lang)}</span>
+        <span className="whitespace-nowrap text-sm">{formatAED(productPrice(p, price), lang)}</span>
       </div>
     </Link>
       <button type="button" disabled={!available} onClick={onAdd} className="eyebrow mt-3 w-full border border-foreground py-2.5 transition-colors hover:bg-foreground hover:text-background disabled:opacity-40">

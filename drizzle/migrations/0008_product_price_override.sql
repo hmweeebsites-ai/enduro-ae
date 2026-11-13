@@ -1,0 +1,1 @@
+ALTER TABLE public.products ADD COLUMN price_override numeric CHECK (price_override IS NULL OR price_override > 0);

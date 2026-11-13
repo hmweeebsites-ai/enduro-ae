@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { calcTotals, isValidUaeMobile, normalizePhone } from "./pricing";
+import { calcTotals, productPrice, isValidUaeMobile, normalizePhone } from "./pricing";
 
 const ZIINA_API = "https://api-v2.ziina.com/api";
 
@@ -70,10 +70,10 @@ export const placeOrder = createServerFn({ method: "POST" })
     const { data: prods } = await db
       .from("products")
       .select(
-        "id, name_en, in_stock, stock_quantity, is_published, product_images(url, kind, sort_order), product_variants(id, name_en, in_stock)",
+        "id, name_en, price_override, in_stock, stock_quantity, is_published, product_images(url, kind, sort_order), product_variants(id, name_en, in_stock)",
       )
       .in("id", ids);
-    const unit = Number(s.unit_price);
+    const storeUnit = Number(s.unit_price);
     const requested = new Map<string, number>();
     for (const item of data.items) {
       requested.set(item.productId, (requested.get(item.productId) ?? 0) + item.quantity);
@@ -101,13 +101,13 @@ export const placeOrder = createServerFn({ method: "POST" })
         product_name: p.name_en,
         variant_name: v?.name_en ?? null,
         image_url: img,
-        unit_price: unit,
+        unit_price: productPrice(p, storeUnit),
         quantity: i.quantity,
       };
     });
     const t = calcTotals(
-      rows.map((r) => r.quantity),
-      unit,
+      rows.map((r) => r.quantity * r.unit_price),
+      1,
       Number(fees[data.emirate] ?? 0),
     );
 

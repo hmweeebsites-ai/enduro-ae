@@ -69,8 +69,8 @@ function Checkout() {
   const price = Number(s?.unit_price ?? FIXED_PRICE_AED);
   const fee = f.emirate ? Number(fees[f.emirate] ?? 0) : 0;
   const tot = calcTotals(
-    items.map((i) => i.quantity),
-    price,
+    items.map((i) => i.quantity * (i.unitPrice ?? price)),
+    1,
     fee,
   );
 
@@ -231,10 +231,10 @@ function Checkout() {
                   <p className="text-muted-foreground">{pick(i.variant_en, i.variant_ar)}</p>
                 )}
                 <p className="text-muted-foreground">
-                  {i.quantity} × {formatAED(price, lang)}
+                  {i.quantity} × {formatAED(i.unitPrice ?? price, lang)}
                 </p>
               </div>
-              <span>{formatAED(price * i.quantity, lang)}</span>
+              <span>{formatAED((i.unitPrice ?? price) * i.quantity, lang)}</span>
             </li>
           ))}
         </ul>

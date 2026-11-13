@@ -260,6 +260,7 @@ export type Database = {
           is_published: boolean
           name_ar: string
           name_en: string
+          price_override: number | null
           slug: string
           sort_order: number
           stock_quantity: number
@@ -275,6 +276,7 @@ export type Database = {
           is_published?: boolean
           name_ar?: string
           name_en: string
+          price_override?: number | null
           slug: string
           sort_order?: number
           stock_quantity?: number
@@ -290,6 +292,7 @@ export type Database = {
           is_published?: boolean
           name_ar?: string
           name_en?: string
+          price_override?: number | null
           slug?: string
           sort_order?: number
           stock_quantity?: number

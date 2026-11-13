@@ -10,6 +10,7 @@ export type CartItem = {
   variant_ar?: string | undefined;
   image?: string | undefined;
   stockQuantity?: number | undefined;
+  unitPrice?: number | undefined;
   quantity: number;
 };
 type Ctx = {

@@ -1,5 +1,10 @@
 export const FIXED_PRICE_AED = 130;
 
+/** A product-specific price (used only for the temporary test product) overrides the store-wide price. */
+export function productPrice(p: { price_override?: number | null }, storePrice: number) {
+  return p.price_override != null ? Number(p.price_override) : storePrice;
+}
+
 export function normalizePhone(raw: string): string {
   let d = raw.replace(/\D/g, "");
   if (d.startsWith("00")) d = d.slice(2);

@@ -24,7 +24,7 @@ function CartPage() {
   const { t, pick, lang } = useI18n();
   const { data: s } = useQuery(settingsQuery);
   const price = Number(s?.unit_price ?? FIXED_PRICE_AED);
-  const subtotal = items.reduce((a, i) => a + i.quantity * price, 0);
+  const subtotal = items.reduce((a, i) => a + i.quantity * (i.unitPrice ?? price), 0);
   if (!items.length)
     return (
       <div className="py-32 text-center">
@@ -57,7 +57,7 @@ function CartPage() {
                     {pick(i.variant_en, i.variant_ar)}
                   </p>
                 )}
-                <p className="text-sm text-muted-foreground">{formatAED(price, lang)}</p>
+                <p className="text-sm text-muted-foreground">{formatAED(i.unitPrice ?? price, lang)}</p>
                 {i.stockQuantity !== undefined && i.quantity >= i.stockQuantity && (
                   <p className="mt-1 text-xs text-muted-foreground">
                     Only {i.stockQuantity} available
@@ -82,7 +82,7 @@ function CartPage() {
                       <Plus className="h-3 w-3" />
                     </button>
                   </div>
-                  <span className="font-semibold">{formatAED(price * i.quantity, lang)}</span>
+                  <span className="font-semibold">{formatAED((i.unitPrice ?? price) * i.quantity, lang)}</span>
                 </div>
               </div>
             </li>

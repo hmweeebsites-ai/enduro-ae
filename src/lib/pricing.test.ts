@@ -11,3 +11,11 @@ describe("pricing", () => {
     expect(isValidUaeMobile("12345")).toBe(false);
   });
 });
+
+import { productPrice as pp } from "./pricing";
+describe("test product price override", () => {
+  it("uses AED 1 override instead of the AED 130 store price", () => {
+    expect(pp({ price_override: 1 }, 130)).toBe(1);
+    expect(pp({ price_override: null }, 130)).toBe(130);
+  });
+});

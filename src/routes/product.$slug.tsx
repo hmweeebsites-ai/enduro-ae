@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { useI18n } from "@/lib/i18n";
-import { FIXED_PRICE_AED, formatAED } from "@/lib/pricing";
+import { FIXED_PRICE_AED, formatAED, productPrice } from "@/lib/pricing";
 import { hasAvailableStock } from "@/lib/inventory";
 import { productQuery, settingsQuery } from "@/lib/store";
 
@@ -32,7 +32,7 @@ function ProductPage() {
   const [active, setActive] = useState(0);
   const [qty, setQty] = useState(1);
   const [variantId, setVariantId] = useState<string | null>(null);
-  const price = Number(s?.unit_price ?? FIXED_PRICE_AED);
+  const storePrice = Number(s?.unit_price ?? FIXED_PRICE_AED);
 
   if (isLoading) return <div className="mx-auto h-[70vh] max-w-7xl animate-pulse bg-muted" />;
   if (!p)
@@ -51,6 +51,7 @@ function ProductPage() {
   const v = variants.find((x) => x.id === variantId);
   const needVariant = variants.length > 0 && !v;
   const available = hasAvailableStock(p);
+  const price = productPrice(p, storePrice);
 
   const doAdd = () => {
     if (needVariant) {
@@ -67,6 +68,7 @@ function ProductPage() {
       variant_ar: v?.name_ar,
       image: media.find((m) => m.kind === "image")?.url,
       stockQuantity: p.stock_quantity,
+      unitPrice: price,
       quantity: qty,
     });
     return true;
