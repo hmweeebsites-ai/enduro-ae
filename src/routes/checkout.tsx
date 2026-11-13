@@ -57,8 +57,8 @@ function Checkout() {
 
   const fees = (s?.delivery_fees ?? {}) as Record<string, number>;
   const emirates = Object.keys(fees);
-  const { data: pay } = useQuery({ queryKey: ["payment-availability"], queryFn: () => getPaymentAvailability() });
-  const methods = [pay?.cod && "cod", pay?.ziina && "ziina"].filter(Boolean) as (
+  const { data: payAvail } = useQuery({ queryKey: ["payment-availability"], queryFn: () => getPaymentAvailability() });
+  const methods = [payAvail?.cod && "cod", payAvail?.ziina && "ziina"].filter(Boolean) as (
     "cod" | "ziina"
   )[];
   useEffect(() => {
