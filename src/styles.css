@@ -260,7 +260,7 @@
   --desert-sky-top: oklch(0.94 0.035 75);
   --desert-sun: oklch(0.8 0.14 45);
   --dune-1: oklch(0.74 0.08 45);
-  transition: --desert-ink 2.2s ease, --desert-sky-top 2.6s ease, --desert-sun 2.6s ease, --dune-1 2.6s ease;
+  transition: --desert-ink 1.2s ease, --desert-sky-top 1.4s ease, --desert-sun 1.4s ease, --dune-1 1.4s ease;
 }
 .desert-hero::before {
   content: "";
@@ -270,11 +270,11 @@
   pointer-events: none;
   background: var(--hero-indoor-backdrop);
   opacity: 1;
-  transition: opacity 2.4s ease-in-out;
+  transition: opacity 1.4s ease-in-out;
 }
 .desert-hero .dune {
   opacity: 0;
-  transition: opacity 2.4s ease-in-out;
+  transition: opacity 1.4s ease-in-out;
 }
 .desert-hero[data-mode="sun"]::before { opacity: 0; }
 .hero-evening-soften {

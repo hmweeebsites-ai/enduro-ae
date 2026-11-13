@@ -9,12 +9,12 @@ export function DesertHero({ price }: { price: number }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setInterval(() => {
       setModeState((m) => (m === "sun" ? "clear" : "sun"));
-    }, 4500);
+    }, 2000);
     return () => clearInterval(t);
   }, []);
   return (
     <section data-mode={mode} className="desert-hero relative isolate flex flex-col overflow-hidden">
-      <div aria-hidden="true" className={`hero-evening pointer-events-none absolute inset-0 z-[2] transition-opacity duration-[2400ms] ease-in-out motion-reduce:transition-none ${mode === "clear" ? "opacity-100" : "opacity-0"}`}>
+      <div aria-hidden="true" className={`hero-evening pointer-events-none absolute inset-0 z-[2] transition-opacity duration-[1400ms] ease-in-out motion-reduce:transition-none ${mode === "clear" ? "opacity-100" : "opacity-0"}`}>
         <img src={eveningSky} alt="" width={1536} height={1024} decoding="async" className="h-full w-full object-fill" />
         <div className="hero-evening-soften absolute inset-0" />
       </div>
@@ -43,8 +43,8 @@ export function DesertHero({ price }: { price: number }) {
         <div className="relative mb-8 mt-12 flex w-full items-center justify-center md:mb-10 md:mt-16">
           <div className="relative w-[92%] max-w-[600px]">
             <div className="relative grid aspect-[2.9/1] w-full">
-              <img src={clearImage} alt="ENDURO sports sunglasses with fully transparent lenses" aria-hidden={mode !== "clear"} width={1377} height={427} decoding="async" className={`col-start-1 row-start-1 h-full w-full object-contain transition-opacity duration-[2400ms] ease-in-out motion-reduce:transition-none ${mode === "clear" ? "opacity-100" : "opacity-0"}`} />
-              <img src={sunImage} alt="ENDURO sports sunglasses with dark smoke lenses" aria-hidden={mode !== "sun"} width={1377} height={427} decoding="async" className={`col-start-1 row-start-1 h-full w-full object-contain transition-opacity duration-[2400ms] ease-in-out motion-reduce:transition-none ${mode === "sun" ? "opacity-100" : "opacity-0"}`} />
+              <img src={clearImage} alt="ENDURO sports sunglasses with fully transparent lenses" aria-hidden={mode !== "clear"} width={1377} height={427} decoding="async" className={`col-start-1 row-start-1 h-full w-full object-contain transition-opacity duration-[900ms] ease-in-out motion-reduce:transition-none ${mode === "clear" ? "opacity-100" : "opacity-0"}`} />
+              <img src={sunImage} alt="ENDURO sports sunglasses with dark smoke lenses" aria-hidden={mode !== "sun"} width={1377} height={427} decoding="async" className={`col-start-1 row-start-1 h-full w-full object-contain transition-opacity duration-[900ms] ease-in-out motion-reduce:transition-none ${mode === "sun" ? "opacity-100" : "opacity-0"}`} />
             </div>
           </div>
         </div>
