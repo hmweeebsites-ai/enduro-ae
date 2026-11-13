@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -55,6 +55,7 @@ function Checkout() {
   const [errs, setErrs] = useState<Partial<Record<keyof F, string>>>({});
   const [method, setMethod] = useState<"cod" | "ziina" | "">("");
   const [busy, setBusy] = useState(false);
+  const checkoutKey = useRef<string | null>(null);
 
   const fees = (s?.delivery_fees ?? {}) as Record<string, number>;
   const emirates = Object.keys(fees);
@@ -98,10 +99,12 @@ function Checkout() {
     if (Object.keys(er).length || !method) return;
     setBusy(true);
     try {
+      const submissionKey = (checkoutKey.current ??= crypto.randomUUID());
       const r = await place({
         data: {
           ...f,
           payment_method: method,
+          checkoutKey: submissionKey,
           lang,
           items: items.map((i) => ({
             productId: i.productId,
@@ -110,16 +113,19 @@ function Checkout() {
           })),
         },
       });
-      clear();
-      void qc.invalidateQueries({ queryKey: ["products"] });
-      void qc.invalidateQueries({ queryKey: ["product"] });
       if (method === "ziina") {
         const p = await pay({
           data: { orderNumber: r.orderNumber, token: r.token, origin: window.location.origin },
         });
+        clear();
+        void qc.invalidateQueries({ queryKey: ["products"] });
+        void qc.invalidateQueries({ queryKey: ["product"] });
         window.location.href = p.url;
         return;
       }
+      clear();
+      void qc.invalidateQueries({ queryKey: ["products"] });
+      void qc.invalidateQueries({ queryKey: ["product"] });
       nav({ to: "/order/$number", params: { number: r.orderNumber }, search: { t: r.token } });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error");

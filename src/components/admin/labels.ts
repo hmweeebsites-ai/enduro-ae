@@ -16,12 +16,13 @@ export const STATUS_EN: Record<string, string> = {
   delivered: "Delivered",
   cancelled: "Cancelled",
 };
-export const PAY_STATUSES = ["pending", "paid", "failed", "refunded"] as const;
+export const PAY_STATUSES = ["pending", "paid", "failed", "cancelled", "refunded"] as const;
 export const PAY_STATUS_EN: Record<string, string> = {
   unpaid: "Pending",
   pending: "Pending",
   paid: "Paid",
   failed: "Failed",
+  cancelled: "Cancelled",
   refunded: "Refunded",
 };
 export const PAY_METHOD_EN: Record<string, string> = { cod: "Cash on Delivery", ziina: "Ziina" };

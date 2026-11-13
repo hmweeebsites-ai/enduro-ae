@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
 
-// Ziina webhook. Inactive until ZIINA_API_KEY and ZIINA_WEBHOOK_SECRET are set.
+const webhookEvent = z.object({
+  event: z.string().max(100),
+  data: z.object({ id: z.string().uuid() }).passthrough(),
+});
+
+// Ziina webhook. Paid status requires both a valid HMAC and a fresh Ziina API fetch.
 export const Route = createFileRoute("/api/public/ziina-webhook")({
   server: {
     handlers: {
@@ -10,11 +16,22 @@ export const Route = createFileRoute("/api/public/ziina-webhook")({
         if (!key || !secret) return new Response("Not configured", { status: 503 });
         const raw = await request.text();
         const { verifyHmac, applyZiinaStatus } = await import("@/lib/ziina.server");
-        const sig = request.headers.get("x-hmac-signature") ?? "";
-        if (!sig || !(await verifyHmac(raw, sig, secret)))
+        const signature = request.headers.get("x-hmac-signature") ?? "";
+        if (!signature || !(await verifyHmac(raw, signature, secret)))
           return new Response("Invalid signature", { status: 401 });
-        const evt = JSON.parse(raw) as { data?: { id?: string } };
-        if (evt.data?.id) await applyZiinaStatus(evt.data.id, key); // re-fetch from Ziina; never trust payload status alone
+        let json: unknown;
+        try {
+          json = JSON.parse(raw);
+        } catch {
+          return Response.json({ error: "Invalid JSON" }, { status: 400 });
+        }
+        const parsed = webhookEvent.safeParse(json);
+        if (!parsed.success) return Response.json({ error: "Invalid payload" }, { status: 400 });
+        if (parsed.data.event !== "payment_intent.status.updated")
+          return Response.json({ ok: true, ignored: true });
+        const status = await applyZiinaStatus(parsed.data.data.id, key);
+        if (status === "unknown")
+          return Response.json({ error: "Payment could not be verified" }, { status: 503 });
         return Response.json({ ok: true });
       },
     },

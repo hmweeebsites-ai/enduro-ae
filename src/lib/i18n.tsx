@@ -117,6 +117,7 @@ export const PAYMENT_LABELS: Record<string, [string, string]> = {
   pending: ["Awaiting payment", "بانتظار الدفع"],
   paid: ["Paid", "مدفوع"],
   failed: ["Failed", "فشل"],
+  cancelled: ["Cancelled", "ملغي"],
   refunded: ["Refunded", "مسترد"],
 };
 export const EMIRATE_AR: Record<string, string> = {

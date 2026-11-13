@@ -2,10 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, MessageCircle } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { EMIRATE_AR, PAYMENT_LABELS, STATUS_LABELS, useI18n } from "@/lib/i18n";
-import { getOrderByToken, refreshZiinaStatus } from "@/lib/orders.functions";
+import { getOrderByToken, refreshZiinaStatus, startZiinaPayment } from "@/lib/orders.functions";
 import { formatAED } from "@/lib/pricing";
 import { settingsQuery, waLink } from "@/lib/store";
 
@@ -29,6 +30,8 @@ function Confirmation() {
   const { t, lang } = useI18n();
   const get = useServerFn(getOrderByToken);
   const refresh = useServerFn(refreshZiinaStatus);
+  const pay = useServerFn(startZiinaPayment);
+  const [payBusy, setPayBusy] = useState(false);
   const { data: s } = useQuery(settingsQuery);
   const q = useQuery({
     queryKey: ["order", number, token],
@@ -77,7 +80,27 @@ function Confirmation() {
         </span>
       </div>
       {o.payment_method === "ziina" && o.payment_status !== "paid" && (
-        <p className="mt-4 bg-secondary p-4 text-sm">{t("pay_pending")}</p>
+        <div className="mt-4 bg-secondary p-4 text-sm">
+          {o.payment_status === "pending" && <p>{t("pay_pending")}</p>}
+          <Button
+            className="mt-3 rounded-none uppercase tracking-widest"
+            disabled={payBusy}
+            onClick={async () => {
+              setPayBusy(true);
+              try {
+                const payment = await pay({
+                  data: { orderNumber: number, token, origin: window.location.origin },
+                });
+                window.location.href = payment.url;
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : "Could not open payment");
+                setPayBusy(false);
+              }
+            }}
+          >
+            {payBusy ? "Opening Ziina…" : t("pay_now")}
+          </Button>
+        </div>
       )}
       <ul className="mt-10 divide-y divide-border border-y border-border">
         {o.order_items.map((i, k) => (

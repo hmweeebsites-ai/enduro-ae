@@ -97,6 +97,7 @@ export type Database = {
           access_token: string
           address: string
           area: string
+          checkout_key: string | null
           created_at: string
           customer_name: string
           delivery_fee: number
@@ -109,6 +110,8 @@ export type Database = {
           is_seen: boolean
           lang: string
           order_number: string
+          payment_attempt_id: string | null
+          payment_attempt_started_at: string | null
           payment_method: string
           payment_reference: string | null
           payment_status: string
@@ -123,6 +126,7 @@ export type Database = {
           access_token?: string
           address: string
           area: string
+          checkout_key?: string | null
           created_at?: string
           customer_name: string
           delivery_fee: number
@@ -135,6 +139,8 @@ export type Database = {
           is_seen?: boolean
           lang?: string
           order_number?: string
+          payment_attempt_id?: string | null
+          payment_attempt_started_at?: string | null
           payment_method: string
           payment_reference?: string | null
           payment_status?: string
@@ -149,6 +155,7 @@ export type Database = {
           access_token?: string
           address?: string
           area?: string
+          checkout_key?: string | null
           created_at?: string
           customer_name?: string
           delivery_fee?: number
@@ -161,6 +168,8 @@ export type Database = {
           is_seen?: boolean
           lang?: string
           order_number?: string
+          payment_attempt_id?: string | null
+          payment_attempt_started_at?: string | null
           payment_method?: string
           payment_reference?: string | null
           payment_status?: string
@@ -363,6 +372,15 @@ export type Database = {
     }
     Functions: {
       admin_exists: { Args: never; Returns: boolean }
+      claim_ziina_payment: {
+        Args: { p_order_id: string }
+        Returns: {
+          attempt_id: string
+          current_status: string
+          intent_id: string
+          may_create: boolean
+        }[]
+      }
       create_order_with_stock: {
         Args: { p_items: Json; p_order: Json }
         Returns: {

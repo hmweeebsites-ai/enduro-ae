@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import {
   type PageKey,
   type Settings,
 } from "@/lib/store";
+import { registerZiinaWebhook } from "@/lib/ziina.functions";
 
 export const Route = createFileRoute("/admin/settings")({ component: SettingsPage });
 
@@ -37,6 +39,8 @@ const PAGES: [PageKey, string][] = [
 
 function SettingsPage() {
   const qc = useQueryClient();
+  const registerWebhook = useServerFn(registerZiinaWebhook);
+  const [registering, setRegistering] = useState(false);
   const { data: s } = useQuery(settingsQuery);
   const [f, setF] = useState<Settings | null>(null);
   const [pages, setPages] = useState<Record<string, { en: string; ar: string }>>({});
@@ -141,8 +145,31 @@ function SettingsPage() {
         <p className="text-xs text-muted-foreground">
           Ziina stays hidden from customers until the real Ziina account is activated and its API
           key and webhook secret are connected — even if this switch is on. Orders are marked paid
-          only after Ziina confirms the payment.
+          only after Ziina confirms the payment. Test mode is on until explicitly changed.
         </p>
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={registering}
+            onClick={async () => {
+              setRegistering(true);
+              try {
+                await registerWebhook();
+                toast.success("Secure Ziina webhook registered");
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : "Could not register webhook");
+              } finally {
+                setRegistering(false);
+              }
+            }}
+          >
+            {registering ? "Registering…" : "Register secure Ziina webhook"}
+          </Button>
+          <p className="mt-2 text-xs text-muted-foreground">
+            This replaces any existing webhook on the connected Ziina account.
+          </p>
+        </div>
       </section>
       <section className="mt-10 grid gap-3">
         <h2 className="text-2xl uppercase">Announcement bar</h2>
