@@ -9,7 +9,7 @@ export function DesertHero({ price }: { price: number }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setInterval(() => {
       setModeState((m) => (m === "sun" ? "clear" : "sun"));
-    }, 2000);
+    }, 3000);
     return () => clearInterval(t);
   }, []);
   return (
