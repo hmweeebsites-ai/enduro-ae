@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 - Mount the session-gated intro in the public root shell, not the home page, so direct entry to any public page shows it once.
-- The hero lens switch crossfades the two untouched original photo assets in a shared object-contain frame; never recolor, crop, distort, or overlay tint on either photo.
+- The hero lens switch crossfades background-removed derivatives in a shared object-contain frame; background removal is approved, but never recolor, distort, or overlay tint on the sunglasses, and retain the original photo assets.
 - Order totals are computed only in `placeOrder` server fn from DB settings; never trust client prices.
 - Orders/order_items are admin-only via RLS; customers read orders only through token or order#+phone server fns.
 - Ziina marks paid only after re-fetching the payment intent from Ziina (webhook HMAC-verified); needs ZIINA_API_KEY and ZIINA_WEBHOOK_SECRET.

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import clearImage from "@/assets/enduro-hero-original-clear.jpeg.asset.json";
-import sunImage from "@/assets/enduro-hero-original-sun.jpeg.asset.json";
+import clearImage from "@/assets/enduro-hero-clear-cutout.png";
+import sunImage from "@/assets/enduro-hero-sun-cutout.png";
 
 export function DesertHero({ price }: { price: number }) {
   const [mode, setModeState] = useState<"sun" | "clear">("sun");
@@ -18,7 +18,7 @@ export function DesertHero({ price }: { price: number }) {
     return () => clearTimeout(t);
   }, []);
   return (
-    <section data-mode={mode} className="desert-hero relative isolate flex min-h-[calc(100svh-5rem)] flex-col overflow-hidden">
+    <section data-mode={mode} className="desert-hero relative isolate flex flex-col overflow-hidden">
       <svg aria-hidden="true" className="dune dune-back absolute bottom-[14%] left-0 h-[34%] w-[120%]" viewBox="0 0 1200 300" preserveAspectRatio="none">
         <path d="M0 180 C200 90 380 150 560 110 C760 60 960 160 1200 100 L1200 300 L0 300Z" fill="var(--dune-1)" />
       </svg>
@@ -41,16 +41,16 @@ export function DesertHero({ price }: { price: number }) {
           <span className="text-xs font-bold uppercase tracking-[0.3em]">{mode === "sun" ? "Sunlight mode" : "Clear mode"}</span>
         </div>
 
-        <div className="relative my-10 flex w-full flex-1 items-center justify-center md:my-4">
-          <div className="relative w-[82%] max-w-[600px]">
-            <div className="relative grid aspect-[4/3] w-full">
-              <img src={clearImage.url} alt="ENDURO sports sunglasses with fully transparent lenses" aria-hidden={mode !== "clear"} width={1446} height={1087} decoding="async" className="col-start-1 row-start-1 h-full w-full object-contain" />
-              <img src={sunImage.url} alt="ENDURO sports sunglasses with dark smoke lenses" aria-hidden={mode !== "sun"} width={1190} height={896} decoding="async" className={`col-start-1 row-start-1 h-full w-full object-contain transition-opacity duration-[2400ms] ease-in-out motion-reduce:transition-none ${mode === "sun" ? "opacity-100" : "opacity-0"}`} />
+        <div className="relative mb-8 mt-12 flex w-full items-center justify-center md:mb-10 md:mt-16">
+          <div className="relative w-[92%] max-w-[600px]">
+            <div className="relative grid aspect-[2.9/1] w-full">
+              <img src={clearImage} alt="ENDURO sports sunglasses with fully transparent lenses" aria-hidden={mode !== "clear"} width={1377} height={427} decoding="async" className={`col-start-1 row-start-1 h-full w-full object-contain transition-opacity duration-[2400ms] ease-in-out motion-reduce:transition-none ${mode === "clear" ? "opacity-100" : "opacity-0"}`} />
+              <img src={sunImage} alt="ENDURO sports sunglasses with dark smoke lenses" aria-hidden={mode !== "sun"} width={980} height={335} decoding="async" className={`col-start-1 row-start-1 h-full w-full object-contain transition-opacity duration-[2400ms] ease-in-out motion-reduce:transition-none ${mode === "sun" ? "opacity-100" : "opacity-0"}`} />
             </div>
           </div>
         </div>
 
-        <div role="radiogroup" aria-label="Lens type" className="fade-up mb-10 inline-flex rounded-full border border-desert-ink/20 bg-background/40 p-1 shadow-card backdrop-blur">
+        <div role="radiogroup" aria-label="Lens type" className="fade-up mb-8 inline-flex rounded-full border border-desert-ink/20 bg-background/40 p-1 shadow-card backdrop-blur">
           {(["clear", "sun"] as const).map((m) => {
             return (
             <Button variant="ghost" key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`inline-flex h-auto min-w-28 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.25em] transition-all duration-300 ${mode === m ? "bg-desert-ink text-desert-sky shadow-lg hover:bg-desert-ink hover:text-desert-sky" : "text-desert-ink/70 hover:text-desert-ink"}`}>

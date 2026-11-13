@@ -1,4 +1,5 @@
 # ENDURO.AE roadmap
+- [x] Remove approved hero photo backgrounds and tighten product/toggle/price spacing; verify mobile and desktop
 - [x] Show the centered logo intro on first entry across public pages
 - [x] Verify the three supplied sunglasses appear once with their original photos
 - [x] Refine lens-only SUN/CLEAR transition without a sun illustration or icon; verify desktop and mobile
