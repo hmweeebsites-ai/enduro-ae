@@ -32,7 +32,7 @@ use the editor.
 ## Project rules
 - Select product card photos per product record using productCardPhotos, excluding audited promotional composites and deduplicating only within each card; reserve displayed originals separately for homepage gallery deduplication so cards never lose their assigned image.
 - Mount the session-gated intro in the public root shell, not the home page, so direct entry to any public page shows it once.
-- The hero lens switch crossfades background-removed derivatives in a shared object-contain frame; background removal is approved, but never recolor, distort, or overlay tint on the sunglasses, and retain the original photo assets.
+- The hero lens demo loops a crossfade between the clear cutout and a lens-only tinted derivative aligned to the same frame; only lens tint may differ, and original photo assets are retained.
 - Order totals are computed only in `placeOrder` server fn from DB settings; never trust client prices.
 - Orders/order_items are admin-only via RLS; customers read orders only through token or order#+phone server fns.
 - Ziina marks paid only after re-fetching the payment intent from Ziina (webhook HMAC-verified); needs ZIINA_API_KEY and ZIINA_WEBHOOK_SECRET.

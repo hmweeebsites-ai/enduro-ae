@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import clearImage from "@/assets/enduro-hero-clear-cutout.png";
-import sunImage from "@/assets/enduro-hero-sun-cutout.png";
+import sunImage from "@/assets/enduro-hero-clear-darkened.png";
 import eveningSky from "@/assets/enduro-clear-evening-sky.jpg";
 
 export function DesertHero({ price }: { price: number }) {
@@ -13,10 +13,10 @@ export function DesertHero({ price }: { price: number }) {
   };
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setTimeout(() => {
-      if (!touched.current) setModeState("clear");
-    }, 3200);
-    return () => clearTimeout(t);
+    const t = setInterval(() => {
+      if (!touched.current) setModeState((m) => (m === "sun" ? "clear" : "sun"));
+    }, 4500);
+    return () => clearInterval(t);
   }, []);
   return (
     <section data-mode={mode} className="desert-hero relative isolate flex flex-col overflow-hidden">
@@ -50,7 +50,7 @@ export function DesertHero({ price }: { price: number }) {
           <div className="relative w-[92%] max-w-[600px]">
             <div className="relative grid aspect-[2.9/1] w-full">
               <img src={clearImage} alt="ENDURO sports sunglasses with fully transparent lenses" aria-hidden={mode !== "clear"} width={1377} height={427} decoding="async" className={`col-start-1 row-start-1 h-full w-full object-contain transition-opacity duration-[2400ms] ease-in-out motion-reduce:transition-none ${mode === "clear" ? "opacity-100" : "opacity-0"}`} />
-              <img src={sunImage} alt="ENDURO sports sunglasses with dark smoke lenses" aria-hidden={mode !== "sun"} width={980} height={335} decoding="async" className={`col-start-1 row-start-1 h-full w-full object-contain transition-opacity duration-[2400ms] ease-in-out motion-reduce:transition-none ${mode === "sun" ? "opacity-100" : "opacity-0"}`} />
+              <img src={sunImage} alt="ENDURO sports sunglasses with dark smoke lenses" aria-hidden={mode !== "sun"} width={1377} height={427} decoding="async" className={`col-start-1 row-start-1 h-full w-full object-contain transition-opacity duration-[2400ms] ease-in-out motion-reduce:transition-none ${mode === "sun" ? "opacity-100" : "opacity-0"}`} />
             </div>
           </div>
         </div>
