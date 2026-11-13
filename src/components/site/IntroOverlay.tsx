@@ -21,8 +21,13 @@ export function IntroOverlay() {
   return (
     <div className={`intro-stage fixed inset-0 z-[100] overflow-hidden bg-ink transition-opacity duration-500 ${leaving ? "pointer-events-none opacity-0" : "opacity-100"}`} role="dialog" aria-label="ENDURO.AE intro">
       <div aria-hidden="true" className="intro-light pointer-events-none absolute inset-0" />
-      <div className="relative flex h-full flex-col items-center justify-center gap-8 px-6 text-center text-ink-foreground">
+      <div className="relative flex h-full flex-col items-center justify-center gap-6 px-6 text-center text-ink-foreground">
         <img src={logoAsset.url} alt="Original ENDURO.AE horse and rider logo" width={587} height={587} fetchPriority="high" decoding="async" className="intro-logo h-auto w-[min(72vw,46svh)] max-w-[400px] object-contain" />
+        <p className="intro-welcome font-display text-3xl uppercase leading-none text-ink-foreground sm:text-5xl" aria-label="Welcome to Enduro">
+          {"WELCOME TO ENDURO".split(" ").map((w, i) => (
+            <span key={i} className="intro-word" style={{ animationDelay: `${0.35 + i * 0.16}s` }}>{w}</span>
+          ))}
+        </p>
         <p className="intro-name text-lg font-medium uppercase tracking-[0.3em] text-sand sm:text-xl">ENDURO.AE</p>
       </div>
       <Button variant="ghost" onClick={skip} className="eyebrow absolute right-5 top-5 border border-ink-foreground/50 text-ink-foreground">Skip intro</Button>

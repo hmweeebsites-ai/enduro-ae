@@ -181,7 +181,10 @@
 /* Desert product hero */
 .intro-stage { --intro-gold: oklch(0.78 0.08 80 / 0.18); }
 .intro-logo { animation: intro-logo 2.3s cubic-bezier(.2,.7,.2,1) both; }
-.intro-name { animation: intro-name 1.2s ease-out .45s both; }
+.intro-name { animation: intro-name 1.2s ease-out .95s both; }
+.intro-welcome { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .35em; letter-spacing: .08em; }
+.intro-word { display: inline-block; animation: intro-word .9s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes intro-word { 0% { opacity: 0; transform: translateX(-18px) skewX(-12deg); filter: blur(6px); letter-spacing: .3em; } 60% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; letter-spacing: normal; } }
 .intro-light {
   background: linear-gradient(110deg, transparent 32%, var(--intro-gold) 49%, transparent 64%);
   animation: intro-light 2.6s ease-in-out both;
