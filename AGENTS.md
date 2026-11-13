@@ -38,3 +38,4 @@ use the editor.
 - Product media lives in private `product-media` bucket (public buckets blocked) with long-lived signed URLs stored in product_images.
 - Admin = `user_roles` admin row; admin rows are granted only via backend; login checks has_role.
 - UI strings live in `src/lib/i18n.tsx`; RTL set on <html> from language.
+- Keep the language context in a separate non-component module so dictionary/provider hot updates do not disconnect mounted consumers.

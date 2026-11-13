@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
+import { I18n } from "./i18n-context";
 
 export type Lang = "en" | "ar";
 
@@ -127,14 +128,6 @@ export const EMIRATE_AR: Record<string, string> = {
   "Ras Al Khaimah": "رأس الخيمة",
   Fujairah: "الفجيرة",
 };
-
-type Ctx = {
-  lang: Lang;
-  setLang: (l: Lang) => void;
-  t: (k: DictKey) => string;
-  pick: (en?: string | null, ar?: string | null) => string;
-};
-const I18n = createContext<Ctx | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
