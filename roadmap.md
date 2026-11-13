@@ -12,7 +12,7 @@
 - [x] Admin dashboard (overview, orders, products, reviews, settings) with live new-order alerts
 - [x] Admin product gallery: upload/assign/replace/remove/reorder photos + videos
 - [x] Fixed price AED 130 everywhere
-- [ ] Complete Ziina API integration: idempotent orders/payments, verified status handling, webhook registration, and sandbox checks (blocked: ZIINA_API_KEY)
+- [ ] Ziina test mode integrated with signed webhook and duplicate safeguards; API creation/resume verified (blocked: Ziina bot check requires a manual hosted-card completion before live mode)
 - [ ] No videos found in uploads yet (blocked: user upload)
 - [x] English only (Arabic removed per owner)
 - [x] Desert animated sunglasses section on homepage

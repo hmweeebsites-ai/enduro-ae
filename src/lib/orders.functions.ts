@@ -57,6 +57,15 @@ export const placeOrder = createServerFn({ method: "POST" })
     if (data.payment_method === "ziina" && (!s.ziina_enabled || !ziinaConfigured()))
       throw new Error("Online payment is not available yet");
 
+    // A retry returns the original order even if its reservation consumed the
+    // last available units; do not run the storefront stock precheck again.
+    const { data: existing } = await db
+      .from("orders")
+      .select("order_number, access_token")
+      .eq("checkout_key", data.checkoutKey)
+      .maybeSingle();
+    if (existing) return { orderNumber: existing.order_number, token: existing.access_token };
+
     const ids = [...new Set(data.items.map((i) => i.productId))];
     const { data: prods } = await db
       .from("products")
@@ -221,9 +230,9 @@ export const startZiinaPayment = createServerFn({ method: "POST" })
 
     // A simultaneous request may be creating the hosted page. Wait briefly for
     // its reference instead of creating a second payment for the same order.
-    let intentId = claim.intent_id;
     if (!claim.may_create) {
-      for (let attempt = 0; attempt < 8 && !intentId; attempt++) {
+      let resolvedIntentId: string | null = null;
+      for (let attempt = 0; attempt < 8 && !resolvedIntentId; attempt++) {
         await new Promise((resolve) => setTimeout(resolve, 250));
         const { data: current } = await db
           .from("orders")
@@ -231,10 +240,9 @@ export const startZiinaPayment = createServerFn({ method: "POST" })
           .eq("id", order.id)
           .eq("payment_attempt_id", claim.attempt_id)
           .single();
-        intentId = current?.payment_reference ?? null;
+        resolvedIntentId = current?.payment_reference ?? null;
       }
-      const resolvedIntentId = intentId;
-      if (resolvedIntentId) return { url: await hostedUrl(resolvedIntentId) };
+      if (resolvedIntentId !== null) return { url: await hostedUrl(resolvedIntentId) };
       throw new Error("Your payment page is being prepared. Please try again.");
     }
 
