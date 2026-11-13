@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import clearImage from "@/assets/enduro-hero-sunglasses-clear.webp";
+import clearImage from "@/assets/enduro-hero-original-clear.jpeg.asset.json";
+import sunImage from "@/assets/enduro-hero-original-sun.jpeg.asset.json";
 
 export function DesertHero({ price }: { price: number }) {
   const [mode, setModeState] = useState<"sun" | "clear">("sun");
@@ -42,13 +43,9 @@ export function DesertHero({ price }: { price: number }) {
 
         <div className="relative my-10 flex w-full flex-1 items-center justify-center md:my-4">
           <div className="relative w-[82%] max-w-[600px]">
-            <div aria-hidden="true" className="glasses-shadow absolute -bottom-6 left-1/2 h-6 w-3/4 rounded-full" />
-            <div className="glasses-in relative">
-              <img src={clearImage} alt={`ENDURO sports sunglasses with ${mode === "sun" ? "dark smoke" : "clear"} lenses`} width={1100} height={373} decoding="async" className="relative w-full drop-shadow-2xl" />
-              <svg aria-hidden="true" viewBox="0 0 1100 373" className={`lens-demo pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-[2400ms] ease-in-out motion-reduce:transition-none ${mode === "sun" ? "opacity-100" : "opacity-0"}`}>
-                <path d="M85 65 Q120 48 165 68 L207 90 Q179 111 178 161 L174 239 Q175 275 149 302 Q102 286 62 236 L39 151 Q30 95 85 65Z" />
-                <path d="M300 95 Q407 84 526 115 L661 157 Q677 175 678 197 L713 223 Q729 234 708 256 L652 329 Q638 344 609 345 L365 344 Q329 338 311 310 L290 275 Q318 238 301 200 L280 158 Q267 116 300 95Z" />
-              </svg>
+            <div className="relative grid aspect-[4/3] w-full">
+              <img src={clearImage.url} alt="ENDURO sports sunglasses with fully transparent lenses" aria-hidden={mode !== "clear"} width={1446} height={1087} decoding="async" className="col-start-1 row-start-1 h-full w-full object-contain" />
+              <img src={sunImage.url} alt="ENDURO sports sunglasses with dark smoke lenses" aria-hidden={mode !== "sun"} width={1190} height={896} decoding="async" className={`col-start-1 row-start-1 h-full w-full object-contain transition-opacity duration-[2400ms] ease-in-out motion-reduce:transition-none ${mode === "sun" ? "opacity-100" : "opacity-0"}`} />
             </div>
           </div>
         </div>
