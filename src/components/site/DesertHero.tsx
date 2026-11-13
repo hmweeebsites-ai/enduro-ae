@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import clearImage from "@/assets/enduro-hero-clear-cutout.png";
 import sunImage from "@/assets/enduro-hero-sun-cutout.png";
+import eveningSky from "@/assets/enduro-clear-evening-sky.jpg";
 
 export function DesertHero({ price }: { price: number }) {
   const [mode, setModeState] = useState<"sun" | "clear">("sun");
@@ -19,6 +20,10 @@ export function DesertHero({ price }: { price: number }) {
   }, []);
   return (
     <section data-mode={mode} className="desert-hero relative isolate flex flex-col overflow-hidden">
+      <div aria-hidden="true" className={`hero-evening pointer-events-none absolute inset-0 z-[2] transition-opacity duration-[2400ms] ease-in-out motion-reduce:transition-none ${mode === "clear" ? "opacity-100" : "opacity-0"}`}>
+        <img src={eveningSky} alt="" width={1536} height={1024} decoding="async" className="h-full w-full object-fill" />
+        <div className="hero-evening-soften absolute inset-0" />
+      </div>
       <svg aria-hidden="true" className="dune dune-back absolute bottom-[14%] left-0 h-[34%] w-[120%]" viewBox="0 0 1200 300" preserveAspectRatio="none">
         <path d="M0 180 C200 90 380 150 560 110 C760 60 960 160 1200 100 L1200 300 L0 300Z" fill="var(--dune-1)" />
       </svg>
