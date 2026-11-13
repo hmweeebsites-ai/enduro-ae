@@ -1,4 +1,5 @@
 # ENDURO.AE roadmap
+- [x] Show every published product in the homepage grid and remove VIEW ALL
 - [x] Remove approved hero photo backgrounds and tighten product/toggle/price spacing; verify mobile and desktop
 - [x] Show the centered logo intro on first entry across public pages
 - [x] Verify the three supplied sunglasses appear once with their original photos

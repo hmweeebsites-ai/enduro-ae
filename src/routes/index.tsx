@@ -44,7 +44,6 @@ function Home() {
   const { data: reviews = [] } = useQuery(reviewsQuery);
   const { data: s } = useQuery(settingsQuery);
   const price = Number(s?.unit_price ?? FIXED_PRICE_AED);
-  const featured = products.filter((p) => p.is_featured).slice(0, 8);
   const videos = products
     .flatMap((p) => p.product_images.filter((m) => m.kind === "video"))
     .slice(0, 2);
@@ -109,14 +108,9 @@ function Home() {
       <DesertHero price={price} />
 
       <section id="collection" className="mx-auto max-w-7xl px-4 py-20 md:px-8">
-        <div className="flex items-end justify-between">
-          <h2 className="text-4xl uppercase md:text-6xl">{t("featured")}</h2>
-          <Link to="/shop" className="eyebrow underline-offset-4 hover:underline">
-            {t("view_all")}
-          </Link>
-        </div>
+        <h2 className="text-4xl uppercase md:text-6xl">{t("all_eyewear")}</h2>
         <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
-          {featured.map((p) => (
+          {products.map((p) => (
             <ProductCard key={p.id} p={p} price={price} />
           ))}
         </div>
