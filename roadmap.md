@@ -18,3 +18,5 @@
 - [x] Desert animated sunglasses section on homepage
 - [x] New brief: intro, filters, gallery, how-to-order, FAQ (English only)
 - [x] Add new sunglasses products to shop from uploaded photos (SUN/CLEAR only on original)
+- [x] Add the uploaded indoor/outdoor comparison photo to White and Sand Photochromic galleries; remove accidental gallery duplicates
+- [x] Set delivery to AED 25 for all seven emirates across checkout, totals, and delivery information

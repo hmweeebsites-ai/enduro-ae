@@ -10,6 +10,12 @@ import { FIXED_PRICE_AED, formatAED, productPrice } from "@/lib/pricing";
 import { hasAvailableStock } from "@/lib/inventory";
 import { productQuery, settingsQuery } from "@/lib/store";
 
+const PHOTOCHROMIC_COMPARISONS = new Set([
+  "/__l5e/assets-v1/7ecc7052-02f6-4346-806d-ab154b12537d/enduro-03.jpg",
+  "/__l5e/assets-v1/6b5f0e45-600f-463d-97dd-0f052f3037af/enduro-08.jpg",
+]);
+const isComparison = (url: string) => PHOTOCHROMIC_COMPARISONS.has(url);
+
 export const Route = createFileRoute("/product/$slug")({
   head: () => ({
     meta: [
@@ -90,8 +96,8 @@ function ProductPage() {
           ) : cur ? (
             <img
               src={cur.url}
-              alt={pick(p.name_en, p.name_ar)}
-              className="fade-up h-full w-full object-cover"
+              alt={isComparison(cur.url) ? `${pick(p.name_en, p.name_ar)} — indoor and outdoor lens comparison` : pick(p.name_en, p.name_ar)}
+              className={`fade-up h-full w-full ${isComparison(cur.url) ? "object-contain" : "object-cover"}`}
               key={cur.id}
             />
           ) : null}
@@ -114,7 +120,12 @@ function ProductPage() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <img src={m.url} alt="" className="h-full w-full object-cover" loading="lazy" />
+                  <img
+                    src={m.url}
+                    alt={isComparison(m.url) ? "Indoor and outdoor lens comparison" : ""}
+                    className={`h-full w-full ${isComparison(m.url) ? "object-contain" : "object-cover"}`}
+                    loading="lazy"
+                  />
                 )}
               </button>
             ))}
