@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Film, RefreshCw, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, Film, RefreshCw, Star, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -64,6 +64,21 @@ function EditProduct() {
   const replaceRef = useRef<HTMLInputElement>(null);
   const [replacing, setReplacing] = useState<string | null>(null);
   const [vName, setVName] = useState({ en: "", ar: "" });
+  const [pending, setPending] = useState<{ file: File; preview: string }[]>([]);
+  const pendingRef = useRef<HTMLInputElement>(null);
+  const addPending = (files: FileList | null) => {
+    if (!files?.length) return;
+    setPending((cur) => [...cur, ...Array.from(files).map((file) => ({ file, preview: URL.createObjectURL(file) }))]);
+    if (pendingRef.current) pendingRef.current.value = "";
+  };
+  const movePending = (i: number, d: number) =>
+    setPending((cur) => {
+      const n = [...cur];
+      const j = i + d;
+      if (j < 0 || j >= n.length) return cur;
+      [n[i], n[j]] = [n[j]!, n[i]!];
+      return n;
+    });
   useEffect(() => {
     if (p)
       setF({
@@ -115,6 +130,24 @@ function EditProduct() {
     if (r.error) {
       toast.error(r.error.message);
       return;
+    }
+    if (isNew && r.data && pending.length) {
+      setBusy(true);
+      try {
+        let n = 0;
+        for (const x of pending) {
+          const m = await uploadMedia(x.file);
+          const { error } = await supabase
+            .from("product_images")
+            .insert({ product_id: r.data.id, url: m.url, kind: m.kind, sort_order: n++ });
+          if (error) throw error;
+        }
+        setPending([]);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Upload failed");
+      } finally {
+        setBusy(false);
+      }
     }
     toast.success("Saved");
     done();
@@ -184,6 +217,12 @@ function EditProduct() {
       .update({ sort_order: b.sort_order === a.sort_order ? a.sort_order + d : b.sort_order })
       .eq("id", a.id);
     await supabase.from("product_images").update({ sort_order: a.sort_order }).eq("id", b.id);
+    done();
+  };
+  const makeMain = async (i: number) => {
+    const ordered = [media[i]!, ...media.filter((_, k) => k !== i)];
+    for (const [k, m] of ordered.entries())
+      await supabase.from("product_images").update({ sort_order: k }).eq("id", m.id);
     done();
   };
   const removeMedia = async (mid: string) => {
@@ -304,6 +343,61 @@ function EditProduct() {
         )}
       </div>
 
+      {isNew && (
+        <section className="mt-12">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-2xl uppercase">Photos & videos</h2>
+            <Button variant="outline" disabled={busy} onClick={() => pendingRef.current?.click()}>
+              <Upload className="h-4 w-4" />
+              Add photos
+            </Button>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            The first item is the main photo. Photos upload when you press Save.
+          </p>
+          <input
+            ref={pendingRef}
+            type="file"
+            accept="image/*,video/mp4,video/webm,video/quicktime"
+            multiple
+            hidden
+            onChange={(e) => addPending(e.target.files)}
+          />
+          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+            {pending.map((x, i) => (
+              <div key={x.preview} className="border border-border bg-card">
+                <div className="relative aspect-[4/3] bg-muted">
+                  {x.file.type.startsWith("video/") ? (
+                    <video src={x.preview} muted playsInline className="h-full w-full object-cover" />
+                  ) : (
+                    <img src={x.preview} alt="" className="h-full w-full object-cover" />
+                  )}
+                  {i === 0 && (
+                    <span className="absolute start-2 top-2 bg-primary px-2 py-0.5 text-[10px] font-bold uppercase text-primary-foreground">
+                      Main
+                    </span>
+                  )}
+                </div>
+                <div className="flex justify-between p-1">
+                  <button aria-label="Move earlier" className="p-2 disabled:opacity-30" disabled={i === 0} onClick={() => movePending(i, -1)}>
+                    <ArrowUp className="h-4 w-4" />
+                  </button>
+                  <button aria-label="Move later" className="p-2 disabled:opacity-30" disabled={i === pending.length - 1} onClick={() => movePending(i, 1)}>
+                    <ArrowDown className="h-4 w-4" />
+                  </button>
+                  <button aria-label="Set as main image" className="p-2 disabled:opacity-30" disabled={i === 0} onClick={() => setPending((c) => [c[i]!, ...c.filter((_, k) => k !== i)])}>
+                    <Star className="h-4 w-4" />
+                  </button>
+                  <button aria-label="Remove" className="p-2 text-destructive" onClick={() => setPending((c) => c.filter((_, k) => k !== i))}>
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+          {!pending.length && <p className="mt-4 text-sm text-muted-foreground">No media yet.</p>}
+        </section>
+      )}
       {!isNew && (
         <>
           <section className="mt-12">
@@ -373,6 +467,14 @@ function EditProduct() {
                       onClick={() => move(i, 1)}
                     >
                       <ArrowDown className="h-4 w-4" />
+                    </button>
+                    <button
+                      aria-label="Set as main image"
+                      className="p-2 disabled:opacity-30"
+                      disabled={i === 0}
+                      onClick={() => makeMain(i)}
+                    >
+                      <Star className="h-4 w-4" />
                     </button>
                     <button
                       aria-label="Replace"
