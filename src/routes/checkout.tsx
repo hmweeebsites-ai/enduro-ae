@@ -10,8 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/cart";
 import { EMIRATE_AR, useI18n } from "@/lib/i18n";
 import { getPaymentAvailability, placeOrder, startZiinaPayment } from "@/lib/orders.functions";
-import { calcTotals, FIXED_PRICE_AED, formatAED, isValidUaeMobile } from "@/lib/pricing";
-import { settingsQuery } from "@/lib/store";
+import { calcTotals, FIXED_PRICE_AED, formatAED, productPrice, isValidUaeMobile } from "@/lib/pricing";
+import { productsQuery, settingsQuery } from "@/lib/store";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -67,9 +67,14 @@ function Checkout() {
     if (!method && methods[0]) setMethod(methods[0]);
   }, [methods, method]);
   const price = Number(s?.unit_price ?? FIXED_PRICE_AED);
+  const { data: live = [] } = useQuery(productsQuery);
+  const priceOf = (i: { productId: string; unitPrice?: number | undefined }) => {
+    const lp = live.find((x) => x.id === i.productId);
+    return lp ? productPrice(lp, price) : (i.unitPrice ?? price);
+  };
   const fee = f.emirate ? Number(fees[f.emirate] ?? 0) : 0;
   const tot = calcTotals(
-    items.map((i) => i.quantity * (i.unitPrice ?? price)),
+    items.map((i) => i.quantity * priceOf(i)),
     1,
     fee,
   );
@@ -234,7 +239,7 @@ function Checkout() {
                   {i.quantity} × {formatAED(i.unitPrice ?? price, lang)}
                 </p>
               </div>
-              <span>{formatAED((i.unitPrice ?? price) * i.quantity, lang)}</span>
+              <span>{formatAED(priceOf(i) * i.quantity, lang)}</span>
             </li>
           ))}
         </ul>

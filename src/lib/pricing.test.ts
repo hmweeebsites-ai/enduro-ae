@@ -21,7 +21,24 @@ describe("pricing", () => {
 import { productPrice as pp } from "./pricing";
 describe("test product price override", () => {
   it("uses AED 1 override instead of the AED 130 store price", () => {
-    expect(pp({ price_override: 1 }, 130)).toBe(1);
-    expect(pp({ price_override: null }, 130)).toBe(130);
+    expect(salePrice({ price_override: 1 }, 130)).toBe(1);
+    expect(salePrice({ price_override: null }, 130)).toBe(130);
+  });
+});
+
+import { parsePriceInput, productPrice as salePrice, regularPrice as rp } from "./pricing";
+describe("admin price management", () => {
+  it("uses the sale price only when below the regular price", () => {
+    expect(salePrice({ price_override: null, sale_price: 99 }, 130)).toBe(99);
+    expect(salePrice({ price_override: 120, sale_price: 150 }, 130)).toBe(120);
+    expect(rp({ price_override: 150, sale_price: 99 }, 130)).toBe(150);
+  });
+  it("rejects invalid admin price input", () => {
+    expect(parsePriceInput("0").ok).toBe(false);
+    expect(parsePriceInput("-5").ok).toBe(false);
+    expect(parsePriceInput("12.345").ok).toBe(false);
+    expect(parsePriceInput("abc").ok).toBe(false);
+    expect(parsePriceInput("129.99")).toEqual({ ok: true, value: 129.99 });
+    expect(parsePriceInput("")).toEqual({ ok: true, value: null });
   });
 });

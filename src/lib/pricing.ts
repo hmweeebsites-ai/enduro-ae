@@ -1,8 +1,21 @@
 export const FIXED_PRICE_AED = 130;
 
-/** A product-specific price (used only for the temporary test product) overrides the store-wide price. */
-export function productPrice(p: { price_override?: number | null }, storePrice: number) {
+type Priced = { price_override?: number | null; sale_price?: number | null };
+/** Regular price: a product-specific price overrides the store-wide price. */
+export function regularPrice(p: Priced, storePrice: number) {
   return p.price_override != null ? Number(p.price_override) : storePrice;
+}
+/** Price the customer pays: a sale price applies only when below the regular price. */
+export function productPrice(p: Priced, storePrice: number) {
+  const reg = regularPrice(p, storePrice);
+  return p.sale_price != null && Number(p.sale_price) < reg ? Number(p.sale_price) : reg;
+}
+/** Admin price input: empty = none; otherwise a positive amount with at most 2 decimals. */
+export function parsePriceInput(raw: string): { ok: true; value: number | null } | { ok: false } {
+  const v = raw.trim();
+  if (!v) return { ok: true, value: null };
+  if (!/^\d+(\.\d{1,2})?$/.test(v) || Number(v) <= 0 || Number(v) > 100000) return { ok: false };
+  return { ok: true, value: Number(v) };
 }
 
 export function normalizePhone(raw: string): string {

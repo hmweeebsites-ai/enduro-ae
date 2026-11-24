@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { useI18n } from "@/lib/i18n";
-import { FIXED_PRICE_AED, formatAED, productPrice } from "@/lib/pricing";
+import { FIXED_PRICE_AED, formatAED, productPrice, regularPrice } from "@/lib/pricing";
 import { hasAvailableStock } from "@/lib/inventory";
 import { productQuery, settingsQuery } from "@/lib/store";
 
@@ -137,6 +137,9 @@ function ProductPage() {
         <h1 className="mt-3 text-4xl uppercase md:text-5xl">{pick(p.name_en, p.name_ar)}</h1>
         <p className="mt-4 text-2xl">
           {formatAED(price, lang)}{" "}
+          {price < regularPrice(p, storePrice) && (
+            <s className="text-base text-muted-foreground">{formatAED(regularPrice(p, storePrice), lang)}</s>
+          )}{" "}
           <span className="text-sm text-muted-foreground">{t("per_pair")}</span>
         </p>
         <p className="mt-6 leading-relaxed text-muted-foreground">

@@ -4,8 +4,8 @@ import { Minus, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { useI18n } from "@/lib/i18n";
-import { FIXED_PRICE_AED, formatAED } from "@/lib/pricing";
-import { settingsQuery } from "@/lib/store";
+import { FIXED_PRICE_AED, formatAED, productPrice } from "@/lib/pricing";
+import { productsQuery, settingsQuery } from "@/lib/store";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -24,7 +24,12 @@ function CartPage() {
   const { t, pick, lang } = useI18n();
   const { data: s } = useQuery(settingsQuery);
   const price = Number(s?.unit_price ?? FIXED_PRICE_AED);
-  const subtotal = items.reduce((a, i) => a + i.quantity * (i.unitPrice ?? price), 0);
+  const { data: live = [] } = useQuery(productsQuery);
+  const priceOf = (i: { productId: string; unitPrice?: number | undefined }) => {
+    const lp = live.find((x) => x.id === i.productId);
+    return lp ? productPrice(lp, price) : (i.unitPrice ?? price);
+  };
+  const subtotal = items.reduce((a, i) => a + i.quantity * priceOf(i), 0);
   if (!items.length)
     return (
       <div className="py-32 text-center">
@@ -82,7 +87,7 @@ function CartPage() {
                       <Plus className="h-3 w-3" />
                     </button>
                   </div>
-                  <span className="font-semibold">{formatAED((i.unitPrice ?? price) * i.quantity, lang)}</span>
+                  <span className="font-semibold">{formatAED(priceOf(i) * i.quantity, lang)}</span>
                 </div>
               </div>
             </li>

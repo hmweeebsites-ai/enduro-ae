@@ -70,7 +70,7 @@ export const placeOrder = createServerFn({ method: "POST" })
     const { data: prods } = await db
       .from("products")
       .select(
-        "id, name_en, price_override, in_stock, stock_quantity, is_published, product_images(url, kind, sort_order), product_variants(id, name_en, in_stock)",
+        "id, name_en, price_override, sale_price, in_stock, stock_quantity, is_published, product_images(url, kind, sort_order), product_variants(id, name_en, in_stock)",
       )
       .in("id", ids);
     const storeUnit = Number(s.unit_price);

@@ -1,0 +1,1 @@
+ALTER TABLE public.products ADD COLUMN sale_price numeric CHECK (sale_price IS NULL OR sale_price > 0);

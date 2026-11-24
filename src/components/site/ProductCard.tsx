@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useCart } from "@/lib/cart";
 import { useI18n } from "@/lib/i18n";
-import { productPrice, formatAED } from "@/lib/pricing";
+import { productPrice, regularPrice, formatAED } from "@/lib/pricing";
 import { hasAvailableStock } from "@/lib/inventory";
 import { type Product } from "@/lib/store";
 import { productCardPhotos } from "@/lib/product-card-media";
@@ -50,7 +50,7 @@ export function ProductCard({ p, price }: { p: Product; price: number }) {
       </div>
       <div className="mt-4 flex items-start justify-between gap-4">
         <h3 className="font-sans text-sm font-semibold">{pick(p.name_en, p.name_ar)}</h3>
-        <span className="whitespace-nowrap text-sm">{formatAED(productPrice(p, price), lang)}</span>
+        <span className="whitespace-nowrap text-sm">{formatAED(productPrice(p, price), lang)}{productPrice(p, price) < regularPrice(p, price) && <s className="ms-1 text-xs text-muted-foreground">{formatAED(regularPrice(p, price), lang)}</s>}</span>
       </div>
     </Link>
       <button type="button" disabled={!available} onClick={onAdd} className="eyebrow mt-3 w-full border border-foreground py-2.5 transition-colors hover:bg-foreground hover:text-background disabled:opacity-40">

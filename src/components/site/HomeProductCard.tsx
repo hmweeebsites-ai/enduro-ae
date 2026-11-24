@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useCart } from "@/lib/cart";
 import { useI18n } from "@/lib/i18n";
-import { productPrice, formatAED } from "@/lib/pricing";
+import { productPrice, regularPrice, formatAED } from "@/lib/pricing";
 import { hasAvailableStock } from "@/lib/inventory";
 import { type Product } from "@/lib/store";
 
@@ -69,7 +69,7 @@ export function HomeProductCard({ p, price, images }: { p: Product; price: numbe
           <h3 className="font-sans text-sm font-semibold leading-snug md:text-base">
             {pick(p.name_en, p.name_ar)}
           </h3>
-          <span className="whitespace-nowrap text-sm font-medium">{formatAED(productPrice(p, price), lang)}</span>
+          <span className="whitespace-nowrap text-sm font-medium">{formatAED(productPrice(p, price), lang)}{productPrice(p, price) < regularPrice(p, price) && <s className="ms-1 text-xs text-muted-foreground">{formatAED(regularPrice(p, price), lang)}</s>}</span>
         </div>
         <p className="mt-3 text-[10px] font-semibold uppercase leading-relaxed tracking-[0.12em] text-muted-foreground">
           {options}
