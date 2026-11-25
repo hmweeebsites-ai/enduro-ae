@@ -14,6 +14,14 @@ import type { Product } from "@/lib/store";
 export const Route = createFileRoute("/admin/products/$id")({ component: EditProduct });
 
 const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
+/** Deletes the stored file so its previously issued signed link stops working. */
+async function deleteStoredMedia(urls: string[]) {
+  const paths = urls
+    .map((u) => u.match(/\/product-media\/([^?]+)/)?.[1])
+    .filter((x): x is string => Boolean(x))
+    .map(decodeURIComponent);
+  if (paths.length) await supabase.storage.from("product-media").remove(paths);
+}
 async function uploadMedia(file: File) {
   const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
   const path = `${crypto.randomUUID()}.${ext}`;
@@ -158,11 +166,13 @@ function EditProduct() {
       !confirm("Delete this product permanently? (Tip: switch off 'Published' to hide it instead.)")
     )
       return;
+    const { data: imgs } = await supabase.from("product_images").select("url").eq("product_id", id);
     const { error } = await supabase.from("products").delete().eq("id", id);
     if (error) {
       toast.error(error.message);
       return;
     }
+    await deleteStoredMedia((imgs ?? []).map((m) => m.url));
     done();
     nav({ to: "/admin/products" });
   };
@@ -227,7 +237,9 @@ function EditProduct() {
   };
   const removeMedia = async (mid: string) => {
     if (!confirm("Remove this media from the product?")) return;
-    await supabase.from("product_images").delete().eq("id", mid);
+    const url = media.find((m) => m.id === mid)?.url;
+    const { error } = await supabase.from("product_images").delete().eq("id", mid);
+    if (!error && url) await deleteStoredMedia([url]);
     done();
   };
   const addVariant = async () => {

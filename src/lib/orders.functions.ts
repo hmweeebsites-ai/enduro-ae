@@ -158,7 +158,13 @@ export const getOrderByToken = createServerFn({ method: "POST" })
 
 export const trackOrder = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
-    z.object({ orderNumber: z.string().trim().max(30), phone: z.string().max(25) }).parse(d),
+    z
+      .object({
+        orderNumber: z.string().trim().max(30),
+        phone: z.string().max(25),
+        name: z.string().trim().min(2).max(100),
+      })
+      .parse(d),
   )
   .handler(async ({ data }) => {
     const phone = normalizePhone(data.phone);
@@ -168,12 +174,27 @@ export const trackOrder = createServerFn({ method: "POST" })
     const { data: o } = await db
       .from("orders")
       .select(
-"order_number, status, payment_status")
+"order_number, status, payment_status, customer_name")
       .eq("order_number", num)
       .eq("phone_normalized", phone)
       .maybeSingle();
-    return o;
+    if (!o) return null;
+    // Require the checkout name too, so a phone number alone cannot reveal orders.
+    const first = (v: string) => v.trim().toLowerCase().split(/\s+/)[0] ?? "";
+    if (!first(data.name) || first(data.name) !== first(o.customer_name)) return null;
+    return { order_number: o.order_number, status: o.status, payment_status: o.payment_status };
   });
+
+const ALLOWED_ORIGINS = new Set([
+  "https://enduroaee.com",
+  "https://www.enduroaee.com",
+  "https://enduro-ae.lovable.app",
+  "https://id-preview--b74e54e6-903e-4adb-b6e6-2dc4db3277c5.lovable.app",
+]);
+function safeOrigin(origin: string) {
+  const o = new URL(origin).origin;
+  return ALLOWED_ORIGINS.has(o) ? o : "https://enduroaee.com";
+}
 
 /** Creates or resumes one Ziina payment attempt. All credentials stay inside this server handler. */
 export const startZiinaPayment = createServerFn({ method: "POST" })
@@ -246,7 +267,7 @@ export const startZiinaPayment = createServerFn({ method: "POST" })
       throw new Error("Your payment page is being prepared. Please try again.");
     }
 
-    const back = `${data.origin}/order/${data.orderNumber}?t=${data.token}`;
+    const back = `${safeOrigin(data.origin)}/order/${data.orderNumber}?t=${data.token}`;
     const res = await fetch(`${ZIINA_API}/payment_intent`, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },

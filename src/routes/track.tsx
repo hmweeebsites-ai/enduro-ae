@@ -26,15 +26,16 @@ function Track() {
   const track = useServerFn(trackOrder);
   const [num, setNum] = useState("");
   const [phone, setPhone] = useState("");
+  const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<Awaited<ReturnType<typeof trackOrder>> | "none" | null>(null);
   const L = (m: Record<string, [string, string]>, k: string) => m[k]?.[lang === "ar" ? 1 : 0] ?? k;
   const go = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!num || !phone) return;
+    if (!num || !phone || !name) return;
     setBusy(true);
     try {
-      setRes((await track({ data: { orderNumber: num, phone } })) ?? "none");
+      setRes((await track({ data: { orderNumber: num, phone, name } })) ?? "none");
     } finally {
       setBusy(false);
     }
@@ -65,6 +66,16 @@ function Track() {
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
+            className="rounded-none"
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="nm">First name used at checkout</Label>
+          <Input
+            id="nm"
+            autoComplete="given-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             className="rounded-none"
           />
         </div>
