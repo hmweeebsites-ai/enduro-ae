@@ -92,6 +92,13 @@
       "when": 1795693379531,
       "tag": "0012_store_price_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795724603008,
+      "tag": "0013_manual_online_payment_method",
+      "breakpoints": true
     }
   ]
 }

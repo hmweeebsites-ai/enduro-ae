@@ -10,6 +10,8 @@ import { productsQuery, settingsQuery } from "@/lib/store";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Your cart — ENDURO.AE" },
       { name: "description", content: "Review the ENDURO eyewear in your cart." },
       { property: "og:title", content: "Your cart — ENDURO.AE" },

@@ -5,6 +5,8 @@ import { useI18n } from "@/lib/i18n";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Privacy Policy — ENDURO.AE" },
       { name: "description", content: "How ENDURO.AE handles your personal information." },
       { property: "og:title", content: "Privacy Policy — ENDURO.AE" },

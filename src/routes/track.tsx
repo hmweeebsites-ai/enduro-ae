@@ -10,6 +10,8 @@ import { trackOrder } from "@/lib/orders.functions";
 export const Route = createFileRoute("/track")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Track my order — ENDURO.AE" },
       { name: "description", content: "Check the delivery status of your ENDURO.AE order." },
       { property: "og:title", content: "Track my order — ENDURO.AE" },

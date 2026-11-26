@@ -5,6 +5,8 @@ import { useI18n } from "@/lib/i18n";
 export const Route = createFileRoute("/returns")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Returns & Exchange — ENDURO.AE" },
       { name: "description", content: "ENDURO.AE return and exchange policy." },
       { property: "og:title", content: "Returns & Exchange — ENDURO.AE" },

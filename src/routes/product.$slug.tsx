@@ -19,6 +19,8 @@ const isComparison = (url: string) => PHOTOCHROMIC_COMPARISONS.has(url);
 export const Route = createFileRoute("/product/$slug")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "ENDURO sports sunglasses — ENDURO.AE" },
       { name: "description", content: "ENDURO sports eyewear made for riders. AED 130 per pair." },
       { property: "og:title", content: "ENDURO sports sunglasses" },

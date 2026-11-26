@@ -9,7 +9,9 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/admin_/login")({
   ssr: false,
   head: () => ({
-    meta: [{ title: "Admin sign in — ENDURO.AE" }, { name: "robots", content: "noindex" }],
+    meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },{ title: "Admin sign in — ENDURO.AE" }, { name: "robots", content: "noindex" }],
   }),
   component: Login,
 });
