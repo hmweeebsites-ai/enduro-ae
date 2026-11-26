@@ -70,7 +70,7 @@ function Track() {
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="nm">First name used at checkout</Label>
+          <Label htmlFor="nm">Full name used at checkout</Label>
           <Input
             id="nm"
             autoComplete="given-name"

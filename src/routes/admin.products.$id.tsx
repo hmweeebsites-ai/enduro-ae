@@ -157,6 +157,18 @@ function EditProduct() {
         setBusy(false);
       }
     }
+    // Hiding a product moves its files so links already handed out stop working.
+    if (!isNew && p?.is_published && !row.is_published) {
+      for (const m of p.product_images ?? []) {
+        const from = decodeURIComponent(m.url.match(/\/product-media\/([^?]+)/)?.[1] ?? "");
+        if (!from) continue;
+        const to = `${crypto.randomUUID()}.${from.split(".").pop() || "bin"}`;
+        const mv = await supabase.storage.from("product-media").move(from, to);
+        if (mv.error) continue;
+        const { data: sg } = await supabase.storage.from("product-media").createSignedUrl(to, TEN_YEARS);
+        if (sg) await supabase.from("product_images").update({ url: sg.signedUrl }).eq("id", m.id);
+      }
+    }
     toast.success("Saved");
     done();
     if (isNew && r.data) nav({ to: "/admin/products/$id", params: { id: r.data.id } });

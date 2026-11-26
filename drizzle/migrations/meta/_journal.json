@@ -85,6 +85,13 @@
       "when": 1795597487430,
       "tag": "0011_tighten_role_check_and_product_media_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795693379531,
+      "tag": "0012_store_price_guards",
+      "breakpoints": true
     }
   ]
 }

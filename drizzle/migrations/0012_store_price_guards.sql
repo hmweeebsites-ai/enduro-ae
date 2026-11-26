@@ -1,0 +1,3 @@
+ALTER TABLE public.store_settings ADD CONSTRAINT store_unit_price_positive CHECK (unit_price > 0);
+ALTER TABLE public.store_settings ADD CONSTRAINT store_delivery_fees_nonneg CHECK (jsonb_typeof(delivery_fees) = 'object' AND NOT jsonb_path_exists(delivery_fees, '$.* ? (@.type() != "number" || @ < 0)'));
+ALTER TABLE public.products ADD CONSTRAINT products_sale_price_positive CHECK (sale_price IS NULL OR sale_price > 0);

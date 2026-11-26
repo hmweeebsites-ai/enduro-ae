@@ -111,6 +111,9 @@ export const placeOrder = createServerFn({ method: "POST" })
       deliveryFeeFor(ids.map((id) => prods?.find((x) => x.id === id)?.slug), Number(fees[data.emirate] ?? 0)),
     );
 
+    if (!(storeUnit > 0) || rows.some((r) => !(r.unit_price > 0)) || !(t.total > 0))
+      throw new Error("This order cannot be priced right now. Please contact us.");
+
     // One database transaction locks the product rows, verifies aggregate quantities,
     // reserves stock, and creates the order. A failed insert cannot consume inventory.
     const { data: order, error } = await db.rpc("create_order_with_stock", {
@@ -180,8 +183,8 @@ export const trackOrder = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!o) return null;
     // Require the checkout name too, so a phone number alone cannot reveal orders.
-    const first = (v: string) => v.trim().toLowerCase().split(/\s+/)[0] ?? "";
-    if (!first(data.name) || first(data.name) !== first(o.customer_name)) return null;
+    const norm = (v: string) => v.trim().toLowerCase().replace(/\s+/g, " ");
+    if (norm(data.name) !== norm(o.customer_name)) return null;
     return { order_number: o.order_number, status: o.status, payment_status: o.payment_status };
   });
 
