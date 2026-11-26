@@ -126,6 +126,11 @@ function OrderDetail() {
                 Keep as Pending until the cash is collected, then set to Paid.
               </span>
             )}
+            {o.payment_method === "online" && (
+              <span className="text-xs text-muted-foreground">
+                Send payment details via WhatsApp after confirming the order. Set to Paid only after verifying payment was received.
+              </span>
+            )}
             {o.payment_method === "ziina" && (
               <span className="text-xs text-muted-foreground">
                 Set automatically from verified Ziina confirmation. Ref:{" "}

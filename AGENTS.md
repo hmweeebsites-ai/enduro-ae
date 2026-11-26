@@ -37,6 +37,7 @@ use the editor.
 - Reserve product stock only in the `create_order_with_stock` transaction; the order-status trigger restores stock exactly once using `inventory_reserved`, preventing races and overselling.
 - Orders/order_items are admin-only via RLS; customers read orders only through token or order#+phone server fns.
 - Ziina marks paid only after re-fetching the payment intent from Ziina (webhook HMAC-verified); needs ZIINA_API_KEY and ZIINA_WEBHOOK_SECRET.
+- New checkout orders use a separate `online` manual-payment method, never Ziina intents; admin-only payment updates confirm receipt while legacy Ziina orders retain verified-provider handling.
 - Product media lives in private `product-media` bucket (public buckets blocked) with long-lived signed URLs stored in product_images.
 - Admin = `user_roles` admin row; admin rows are granted only via backend; login checks has_role.
 - UI strings live in `src/lib/i18n.tsx`; RTL set on <html> from language.

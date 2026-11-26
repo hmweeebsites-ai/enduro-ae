@@ -9,7 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/cart";
 import { EMIRATE_AR, useI18n } from "@/lib/i18n";
-import { getPaymentAvailability, placeOrder, startZiinaPayment } from "@/lib/orders.functions";
+import { getPaymentAvailability, placeOrder } from "@/lib/orders.functions";
+import type { CheckoutPaymentMethod } from "@/lib/checkout-payment";
 import { calcTotals, deliveryFeeFor, FIXED_PRICE_AED, formatAED, productPrice, isValidUaeMobile } from "@/lib/pricing";
 import { productsQuery, settingsQuery } from "@/lib/store";
 
@@ -20,6 +21,8 @@ export const Route = createFileRoute("/checkout")({
       { name: "description", content: "Complete your ENDURO.AE order with UAE delivery." },
       { property: "og:title", content: "Checkout — ENDURO.AE" },
       { property: "og:description", content: "Complete your ENDURO.AE order." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Checkout,
@@ -42,7 +45,6 @@ function Checkout() {
   const qc = useQueryClient();
   const nav = useNavigate();
   const place = useServerFn(placeOrder);
-  const pay = useServerFn(startZiinaPayment);
   const [f, setF] = useState<F>({
     customer_name: "",
     phone: "",
@@ -53,16 +55,14 @@ function Checkout() {
     delivery_notes: "",
   });
   const [errs, setErrs] = useState<Partial<Record<keyof F, string>>>({});
-  const [method, setMethod] = useState<"cod" | "ziina" | "">("");
+  const [method, setMethod] = useState<CheckoutPaymentMethod | "">("");
   const [busy, setBusy] = useState(false);
   const checkoutKey = useRef<string | null>(null);
 
   const fees = (s?.delivery_fees ?? {}) as Record<string, number>;
   const emirates = Object.keys(fees);
   const { data: payAvail } = useQuery({ queryKey: ["payment-availability"], queryFn: () => getPaymentAvailability() });
-  const methods = [payAvail?.cod && "cod", payAvail?.ziina && "ziina"].filter(Boolean) as (
-    "cod" | "ziina"
-  )[];
+  const methods = [payAvail?.cod && "cod", payAvail?.online && "online"].filter(Boolean) as CheckoutPaymentMethod[];
   useEffect(() => {
     if (!method && methods[0]) setMethod(methods[0]);
   }, [methods, method]);
@@ -118,16 +118,6 @@ function Checkout() {
           })),
         },
       });
-      if (method === "ziina") {
-        const p = await pay({
-          data: { orderNumber: r.orderNumber, token: r.token, origin: window.location.origin },
-        });
-        clear();
-        void qc.invalidateQueries({ queryKey: ["products"] });
-        void qc.invalidateQueries({ queryKey: ["product"] });
-        window.location.href = p.url;
-        return;
-      }
       clear();
       void qc.invalidateQueries({ queryKey: ["products"] });
       void qc.invalidateQueries({ queryKey: ["product"] });
@@ -219,9 +209,15 @@ function Checkout() {
               className={`flex cursor-pointer items-center gap-3 border p-4 ${method === m ? "border-primary" : "border-border"}`}
             >
               <input type="radio" name="pm" checked={method === m} onChange={() => setMethod(m)} />
-              <span className="font-semibold">{m === "cod" ? t("cod") : t("ziina")}</span>
+              <span className="font-semibold">{m === "cod" ? t("cod") : t("online_payment")}</span>
             </label>
           ))}
+          {method === "online" && (
+            <div role="status" className="text-sm leading-relaxed text-muted-foreground">
+              <p dir="ltr">{pick(t("online_payment_notice"), "")}</p>
+              <p lang="ar" dir="rtl" className="mt-2">{t("online_payment_notice_ar")}</p>
+            </div>
+          )}
         </div>
       </div>
       <aside className="h-fit bg-secondary p-8 md:sticky md:top-24">

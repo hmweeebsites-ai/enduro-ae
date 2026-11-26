@@ -19,10 +19,10 @@ export const STATUS_EN: Record<string, string> = {
 export const PAY_STATUSES = ["pending", "paid", "failed", "cancelled", "refunded"] as const;
 export const PAY_STATUS_EN: Record<string, string> = {
   unpaid: "Pending",
-  pending: "Pending",
+  pending: "Pending Payment",
   paid: "Paid",
   failed: "Failed",
   cancelled: "Cancelled",
   refunded: "Refunded",
 };
-export const PAY_METHOD_EN: Record<string, string> = { cod: "Cash on Delivery", ziina: "Ziina" };
+export const PAY_METHOD_EN: Record<string, string> = { cod: "Cash on Delivery", online: "Online Payment", ziina: "Ziina" };

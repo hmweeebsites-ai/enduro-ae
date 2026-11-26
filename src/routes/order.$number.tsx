@@ -19,6 +19,8 @@ export const Route = createFileRoute("/order/$number")({
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Order confirmation — ENDURO.AE" },
       { property: "og:description", content: "Your ENDURO.AE order." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Confirmation,
@@ -76,9 +78,15 @@ function Confirmation() {
         </span>
         <span>
           {t("payment_status")}: <b>{L(PAYMENT_LABELS, o.payment_status)}</b> ·{" "}
-          {o.payment_method === "cod" ? t("cod") : "Ziina"}
+          {o.payment_method === "cod" ? t("cod") : o.payment_method === "online" ? t("online_payment") : "Ziina"}
         </span>
       </div>
+      {o.payment_method === "online" && o.payment_status === "pending" && (
+        <div className="mt-4 bg-secondary p-4 text-sm leading-relaxed">
+          <p dir="ltr">{t("online_payment_notice")}</p>
+          <p lang="ar" dir="rtl" className="mt-2">{t("online_payment_notice_ar")}</p>
+        </div>
+      )}
       {o.payment_method === "ziina" && o.payment_status !== "paid" && (
         <div className="mt-4 bg-secondary p-4 text-sm">
           {o.payment_status === "pending" && <p>{t("pay_pending")}</p>}

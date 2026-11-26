@@ -1,4 +1,6 @@
 # ENDURO.AE roadmap
+- [ ] Offer manual Online Payment with WhatsApp notice and pending status; verify checkout without Ziina
+- [ ] Delete the AED 5 test product while retaining test order history
 - [x] Add independent product stock quantities, admin editing/low-stock warnings, atomic checkout deduction, cancellation restocking, and overselling checks
 - [x] Restore each product's own original card photos, exclude promotional graphics, and verify all cards on mobile/desktop
 - [x] Audit homepage photo originals, deduplicate gallery/collection appearances, and verify desktop/mobile without changing product records

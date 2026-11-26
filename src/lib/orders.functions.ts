@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { checkoutPaymentAvailability, checkoutPaymentMethod } from "./checkout-payment";
 import { calcTotals, deliveryFeeFor, productPrice, isValidUaeMobile, normalizePhone } from "./pricing";
 
 const ZIINA_API = "https://api-v2.ziina.com/api";
@@ -12,7 +13,7 @@ const orderInput = z.object({
   area: z.string().trim().min(2).max(100),
   address: z.string().trim().min(5).max(500),
   delivery_notes: z.string().trim().max(500).optional(),
-  payment_method: z.enum(["cod", "ziina"]),
+  payment_method: checkoutPaymentMethod,
   checkoutKey: z.string().uuid(),
   lang: z.enum(["en", "ar"]),
   items: z
@@ -32,15 +33,10 @@ async function admin() {
   return supabaseAdmin;
 }
 
-/** Ziina is offered only when the admin enabled it AND the real API key + webhook secret are configured. */
-function ziinaConfigured() {
-  return Boolean(process.env["ZIINA_API_KEY"] && process.env["ZIINA_WEBHOOK_SECRET"]);
-}
-
 export const getPaymentAvailability = createServerFn({ method: "GET" }).handler(async () => {
   const db = await admin();
   const { data: s } = await db.from("store_settings").select("cod_enabled, ziina_enabled").eq("id", 1).single();
-  return { cod: Boolean(s?.cod_enabled), ziina: Boolean(s?.ziina_enabled) && ziinaConfigured(), ziinaConfigured: ziinaConfigured() };
+  return checkoutPaymentAvailability(Boolean(s?.cod_enabled));
 });
 
 export const placeOrder = createServerFn({ method: "POST" })
@@ -54,8 +50,6 @@ export const placeOrder = createServerFn({ method: "POST" })
     if (!(data.emirate in fees)) throw new Error("We don't deliver to this emirate");
     if (data.payment_method === "cod" && !s.cod_enabled)
       throw new Error("Cash on delivery is not available");
-    if (data.payment_method === "ziina" && (!s.ziina_enabled || !ziinaConfigured()))
-      throw new Error("Online payment is not available yet");
 
     // A retry returns the original order even if its reservation consumed the
     // last available units; do not run the storefront stock precheck again.

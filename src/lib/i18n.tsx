@@ -65,6 +65,9 @@ const dict = {
   payment: ["Payment method", "طريقة الدفع"],
   cod: ["Cash on delivery", "الدفع عند الاستلام"],
   ziina: ["Pay online with Ziina", "الدفع الإلكتروني عبر زينة"],
+  online_payment: ["Online Payment", "الدفع الإلكتروني"],
+  online_payment_notice: ["Payment details will be sent to you via WhatsApp after your order is confirmed. Please ensure your phone number is correct.", "Payment details will be sent to you via WhatsApp after your order is confirmed. Please ensure your phone number is correct."],
+  online_payment_notice_ar: ["سيتم إرسال تفاصيل الدفع إليك عبر واتساب بعد تأكيد طلبك. يرجى التأكد من صحة رقم هاتفك.", "سيتم إرسال تفاصيل الدفع إليك عبر واتساب بعد تأكيد طلبك. يرجى التأكد من صحة رقم هاتفك."],
   no_payment: [
     "No payment method is available right now. Please contact us on WhatsApp.",
     "لا توجد طريقة دفع متاحة حالياً. تواصل معنا عبر واتساب.",
@@ -114,7 +117,7 @@ export const STATUS_LABELS: Record<string, [string, string]> = {
 };
 export const PAYMENT_LABELS: Record<string, [string, string]> = {
   unpaid: ["Unpaid", "غير مدفوع"],
-  pending: ["Awaiting payment", "بانتظار الدفع"],
+  pending: ["Pending Payment", "بانتظار الدفع"],
   paid: ["Paid", "مدفوع"],
   failed: ["Failed", "فشل"],
   cancelled: ["Cancelled", "ملغي"],
