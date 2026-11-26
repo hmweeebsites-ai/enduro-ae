@@ -289,8 +289,21 @@ export const startZiinaPayment = createServerFn({ method: "POST" })
       id?: string;
       redirect_url?: string;
     } | null;
-    if (!res.ok || !payment?.id || !payment.redirect_url)
-      throw new Error("Ziina could not create a payment page. Check the API token permissions.");
+    if (!res.ok || !payment?.id || !payment.redirect_url) {
+      console.error(`Ziina payment_intent failed [${res.status}]`);
+      // Release the claim so the customer can retry immediately.
+      await db
+        .from("orders")
+        .update({ payment_attempt_id: null, payment_attempt_started_at: null })
+        .eq("id", order.id)
+        .eq("payment_attempt_id", claim.attempt_id)
+        .is("payment_reference", null);
+      throw new Error(
+        res.status === 401 || res.status === 403
+          ? "Online payment is temporarily unavailable. Please choose Cash on Delivery or try later."
+          : "Ziina could not create a payment page. Please try again.",
+      );
+    }
     const { data: saved, error: saveError } = await db
       .from("orders")
       .update({ payment_reference: payment.id, payment_status: "pending" })
