@@ -278,7 +278,7 @@ export const startZiinaPayment = createServerFn({ method: "POST" })
         success_url: back,
         cancel_url: back,
         failure_url: back,
-        test: process.env["ZIINA_TEST_MODE"] === "true",
+        test: false, // live only: test-mode payments move no real money
         allow_tips: false,
       }),
     });
