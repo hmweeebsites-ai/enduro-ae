@@ -39,3 +39,9 @@ export function formatAED(n: number, lang: "en" | "ar" = "en") {
   const v = Number.isInteger(n) ? String(n) : n.toFixed(2);
   return lang === "ar" ? `${v} د.إ` : `AED ${v}`;
 }
+
+/** Temporary Ziina test product: orders made only of it skip delivery. */
+export const NO_DELIVERY_SLUGS = new Set(["test-payment"]);
+export function deliveryFeeFor(slugs: (string | undefined)[], fee: number) {
+  return slugs.length > 0 && slugs.every((s) => s && NO_DELIVERY_SLUGS.has(s)) ? 0 : fee;
+}

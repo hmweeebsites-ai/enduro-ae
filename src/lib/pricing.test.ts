@@ -42,3 +42,11 @@ describe("admin price management", () => {
     expect(parsePriceInput("")).toEqual({ ok: true, value: null });
   });
 });
+
+import { deliveryFeeFor } from "./pricing";
+describe("test product delivery", () => {
+  it("skips delivery only when every item is the test product", () => {
+    expect(deliveryFeeFor(["test-payment"], 25)).toBe(0);
+    expect(deliveryFeeFor(["test-payment", "black"], 25)).toBe(25);
+  });
+});

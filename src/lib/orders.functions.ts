@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { calcTotals, productPrice, isValidUaeMobile, normalizePhone } from "./pricing";
+import { calcTotals, deliveryFeeFor, productPrice, isValidUaeMobile, normalizePhone } from "./pricing";
 
 const ZIINA_API = "https://api-v2.ziina.com/api";
 
@@ -70,7 +70,7 @@ export const placeOrder = createServerFn({ method: "POST" })
     const { data: prods } = await db
       .from("products")
       .select(
-        "id, name_en, price_override, sale_price, in_stock, stock_quantity, is_published, product_images(url, kind, sort_order), product_variants(id, name_en, in_stock)",
+        "id, slug, name_en, price_override, sale_price, in_stock, stock_quantity, is_published, product_images(url, kind, sort_order), product_variants(id, name_en, in_stock)",
       )
       .in("id", ids);
     const storeUnit = Number(s.unit_price);
@@ -108,7 +108,7 @@ export const placeOrder = createServerFn({ method: "POST" })
     const t = calcTotals(
       rows.map((r) => r.quantity * r.unit_price),
       1,
-      Number(fees[data.emirate] ?? 0),
+      deliveryFeeFor(ids.map((id) => prods?.find((x) => x.id === id)?.slug), Number(fees[data.emirate] ?? 0)),
     );
 
     // One database transaction locks the product rows, verifies aggregate quantities,

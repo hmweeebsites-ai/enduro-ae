@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/cart";
 import { EMIRATE_AR, useI18n } from "@/lib/i18n";
 import { getPaymentAvailability, placeOrder, startZiinaPayment } from "@/lib/orders.functions";
-import { calcTotals, FIXED_PRICE_AED, formatAED, productPrice, isValidUaeMobile } from "@/lib/pricing";
+import { calcTotals, deliveryFeeFor, FIXED_PRICE_AED, formatAED, productPrice, isValidUaeMobile } from "@/lib/pricing";
 import { productsQuery, settingsQuery } from "@/lib/store";
 
 export const Route = createFileRoute("/checkout")({
@@ -72,7 +72,7 @@ function Checkout() {
     const lp = live.find((x) => x.id === i.productId);
     return lp ? productPrice(lp, price) : (i.unitPrice ?? price);
   };
-  const fee = f.emirate ? Number(fees[f.emirate] ?? 0) : 0;
+  const fee = deliveryFeeFor(items.map((i) => live.find((x) => x.id === i.productId)?.slug), f.emirate ? Number(fees[f.emirate] ?? 0) : 0);
   const tot = calcTotals(
     items.map((i) => i.quantity * priceOf(i)),
     1,
