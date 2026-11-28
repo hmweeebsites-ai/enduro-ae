@@ -14,6 +14,7 @@ import type { Product } from "@/lib/store";
 export const Route = createFileRoute("/admin/products/$id")({ component: EditProduct });
 
 const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
+const HIDDEN_LINK_TTL = 60 * 60 * 24;
 /** Deletes the stored file so its previously issued signed link stops working. */
 async function deleteStoredMedia(urls: string[]) {
   const paths = urls
@@ -22,7 +23,7 @@ async function deleteStoredMedia(urls: string[]) {
     .map(decodeURIComponent);
   if (paths.length) await supabase.storage.from("product-media").remove(paths);
 }
-async function uploadMedia(file: File) {
+async function uploadMedia(file: File, published: boolean) {
   const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
   const path = `${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage
@@ -31,7 +32,7 @@ async function uploadMedia(file: File) {
   if (error) throw error;
   const { data, error: e2 } = await supabase.storage
     .from("product-media")
-    .createSignedUrl(path, TEN_YEARS);
+    .createSignedUrl(path, published ? TEN_YEARS : HIDDEN_LINK_TTL);
   if (e2 || !data) throw e2 ?? new Error("Upload failed");
   return { url: data.signedUrl, kind: file.type.startsWith("video/") ? "video" : "image" };
 }
@@ -144,7 +145,7 @@ function EditProduct() {
       try {
         let n = 0;
         for (const x of pending) {
-          const m = await uploadMedia(x.file);
+          const m = await uploadMedia(x.file, row.is_published);
           const { error } = await supabase
             .from("product_images")
             .insert({ product_id: r.data.id, url: m.url, kind: m.kind, sort_order: n++ });
@@ -165,7 +166,17 @@ function EditProduct() {
         const to = `${crypto.randomUUID()}.${from.split(".").pop() || "bin"}`;
         const mv = await supabase.storage.from("product-media").move(from, to);
         if (mv.error) continue;
-        const { data: sg } = await supabase.storage.from("product-media").createSignedUrl(to, TEN_YEARS);
+        const { data: sg } = await supabase.storage.from("product-media").createSignedUrl(to, HIDDEN_LINK_TTL);
+        if (sg) await supabase.from("product_images").update({ url: sg.signedUrl }).eq("id", m.id);
+      }
+    }
+    // Hidden products only get short-lived links; long-lived ones are issued when published again.
+    if (!isNew && !p?.is_published && row.is_published) {
+      const { data: imgs } = await supabase.from("product_images").select("id,url").eq("product_id", id);
+      for (const m of imgs ?? []) {
+        const path = decodeURIComponent(m.url.match(/\/product-media\/([^?]+)/)?.[1] ?? "");
+        if (!path) continue;
+        const { data: sg } = await supabase.storage.from("product-media").createSignedUrl(path, TEN_YEARS);
         if (sg) await supabase.from("product_images").update({ url: sg.signedUrl }).eq("id", m.id);
       }
     }
@@ -194,7 +205,7 @@ function EditProduct() {
     try {
       let n = media.length ? Math.max(...media.map((m) => m.sort_order)) + 1 : 0;
       for (const file of Array.from(files)) {
-        const m = await uploadMedia(file);
+        const m = await uploadMedia(file, p?.is_published ?? false);
         const { error } = await supabase
           .from("product_images")
           .insert({ product_id: id, url: m.url, kind: m.kind, sort_order: n++ });
@@ -214,7 +225,7 @@ function EditProduct() {
     if (!file || !replacing) return;
     setBusy(true);
     try {
-      const m = await uploadMedia(file);
+      const m = await uploadMedia(file, p?.is_published ?? false);
       const { error } = await supabase
         .from("product_images")
         .update({ url: m.url, kind: m.kind })
