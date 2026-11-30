@@ -31,6 +31,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 import { Route as OrderNumberRouteImport } from './routes/order.$number'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
+import { Route as AdminCategoryIdRouteImport } from './routes/admin.category.$id'
 import { Route as AdminOrdersIdRouteImport } from './routes/admin.orders.$id'
 import { Route as AdminProductsIdRouteImport } from './routes/admin.products.$id'
 import { Route as ApiPublicZiinaWebhookRouteImport } from './routes/api/public/ziina-webhook'
@@ -145,6 +146,11 @@ const ProductSlugRoute = ProductSlugRouteImport.update({
   path: '/product/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminCategoryIdRoute = AdminCategoryIdRouteImport.update({
+  id: '/category/$id',
+  path: '/category/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminOrdersIdRoute = AdminOrdersIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -184,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/order/$number': typeof OrderNumberRoute
   '/product/$slug': typeof ProductSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/admin/category/$id': typeof AdminCategoryIdRoute
   '/admin/orders/$id': typeof AdminOrdersIdRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/api/public/ziina-webhook': typeof ApiPublicZiinaWebhookRoute
@@ -210,6 +217,7 @@ export interface FileRoutesByTo {
   '/order/$number': typeof OrderNumberRoute
   '/product/$slug': typeof ProductSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/admin/category/$id': typeof AdminCategoryIdRoute
   '/admin/orders/$id': typeof AdminOrdersIdRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/api/public/ziina-webhook': typeof ApiPublicZiinaWebhookRoute
@@ -238,6 +246,7 @@ export interface FileRoutesById {
   '/order/$number': typeof OrderNumberRoute
   '/product/$slug': typeof ProductSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/admin/category/$id': typeof AdminCategoryIdRoute
   '/admin/orders/$id': typeof AdminOrdersIdRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/api/public/ziina-webhook': typeof ApiPublicZiinaWebhookRoute
@@ -267,6 +276,7 @@ export interface FileRouteTypes {
     | '/order/$number'
     | '/product/$slug'
     | '/admin/'
+    | '/admin/category/$id'
     | '/admin/orders/$id'
     | '/admin/products/$id'
     | '/api/public/ziina-webhook'
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/order/$number'
     | '/product/$slug'
     | '/admin'
+    | '/admin/category/$id'
     | '/admin/orders/$id'
     | '/admin/products/$id'
     | '/api/public/ziina-webhook'
@@ -320,6 +331,7 @@ export interface FileRouteTypes {
     | '/order/$number'
     | '/product/$slug'
     | '/admin/'
+    | '/admin/category/$id'
     | '/admin/orders/$id'
     | '/admin/products/$id'
     | '/api/public/ziina-webhook'
@@ -501,6 +513,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/category/$id': {
+      id: '/admin/category/$id'
+      path: '/category/$id'
+      fullPath: '/admin/category/$id'
+      preLoaderRoute: typeof AdminCategoryIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/orders/$id': {
       id: '/admin/orders/$id'
       path: '/$id'
@@ -556,6 +575,7 @@ interface AdminRouteChildren {
   AdminReviewsRoute: typeof AdminReviewsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminCategoryIdRoute: typeof AdminCategoryIdRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -565,6 +585,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminReviewsRoute: AdminReviewsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminCategoryIdRoute: AdminCategoryIdRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)

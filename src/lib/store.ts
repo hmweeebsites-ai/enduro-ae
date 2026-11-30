@@ -5,13 +5,13 @@ import type { Database } from "@/integrations/supabase/types";
 export type Product = Database["public"]["Tables"]["products"]["Row"] & {
   product_images: Database["public"]["Tables"]["product_images"]["Row"][];
   product_variants: Database["public"]["Tables"]["product_variants"]["Row"][];
-  product_categories?: { category_id: string }[];
+  product_categories?: { category_id: string; sort_order?: number }[];
 };
 export type Category = Database["public"]["Tables"]["categories"]["Row"];
 export type Settings = Database["public"]["Tables"]["store_settings"]["Row"];
 export type PageKey = "about" | "shipping" | "returns" | "privacy" | "terms";
 
-const sel = "*, product_images(*), product_variants(*), product_categories(category_id)";
+const sel = "*, product_images(*), product_variants(*), product_categories(category_id, sort_order)";
 const sortMedia = (p: Product) => ({
   ...p,
   product_images: [...p.product_images].sort((a, b) => a.sort_order - b.sort_order),
@@ -70,6 +70,9 @@ export const adminCategoriesQuery = queryOptions({
     return data as (Category & { product_categories: { product_id: string }[] })[];
   },
 });
+/** Position of a product inside a category (admin-defined order). */
+export const categoryPosition = (p: Product, categoryId: string) =>
+  (p.product_categories ?? []).find((c) => c.category_id === categoryId)?.sort_order ?? 0;
 export const inCategory = (p: Product, categoryId: string) =>
   (p.product_categories ?? []).some((c) => c.category_id === categoryId);
 export const settingsQuery = queryOptions({

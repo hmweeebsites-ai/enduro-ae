@@ -12,7 +12,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { adminCategoriesQuery, type Product } from "@/lib/store";
 import { slugify, uniqueSlug } from "@/lib/slug";
 
-export const Route = createFileRoute("/admin/products/$id")({ component: EditProduct });
+export const Route = createFileRoute("/admin/products/$id")({
+  validateSearch: (s: Record<string, unknown>): { category?: string } =>
+    typeof s["category"] === "string" ? { category: s["category"] } : {},
+  component: EditProduct,
+});
 
 const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
 const HIDDEN_LINK_TTL = 60 * 60 * 24;
@@ -70,7 +74,8 @@ function EditProduct() {
   });
   const [f, setF] = useState(empty);
   const { data: allCats = [] } = useQuery(adminCategoriesQuery);
-  const [cats, setCats] = useState<string[]>([]);
+  const { category: presetCat } = Route.useSearch();
+  const [cats, setCats] = useState<string[]>(isNew && presetCat ? [presetCat] : []);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const replaceRef = useRef<HTMLInputElement>(null);
@@ -161,11 +166,17 @@ function EditProduct() {
     if (slug !== f.slug) setF((cur) => ({ ...cur, slug }));
     if (r.data) {
       const pid = r.data.id;
-      const d = await supabase.from("product_categories").delete().eq("product_id", pid);
-      const ins = cats.length
+      // Diff instead of replace so each category keeps this product's position.
+      const before = isNew ? [] : (p?.product_categories ?? []).map((c) => c.category_id);
+      const removed = before.filter((c) => !cats.includes(c));
+      const added = cats.filter((c) => !before.includes(c));
+      const d = removed.length
+        ? await supabase.from("product_categories").delete().eq("product_id", pid).in("category_id", removed)
+        : { error: null };
+      const ins = added.length
         ? await supabase
             .from("product_categories")
-            .insert(cats.map((category_id) => ({ product_id: pid, category_id })))
+            .insert(added.map((category_id) => ({ product_id: pid, category_id, sort_order: 100000 })))
         : { error: null };
       if (d.error || ins.error) toast.error((d.error ?? ins.error)!.message);
       qc.invalidateQueries({ queryKey: ["categories"] });

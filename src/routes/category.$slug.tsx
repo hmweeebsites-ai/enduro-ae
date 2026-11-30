@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ProductCard } from "@/components/site/ProductCard";
 import { useI18n } from "@/lib/i18n";
 import { FIXED_PRICE_AED } from "@/lib/pricing";
-import { categoriesQuery, inCategory, productsQuery, settingsQuery } from "@/lib/store";
+import { categoriesQuery, categoryPosition, inCategory, productsQuery, settingsQuery } from "@/lib/store";
 
 export const Route = createFileRoute("/category/$slug")({
   loader: async ({ context, params }) => {
@@ -41,7 +41,9 @@ function CategoryPage() {
   const price = Number(s?.unit_price ?? FIXED_PRICE_AED);
   const cat = cats.find((c) => c.slug === slug);
   if (!cat) return null;
-  const shown = products.filter((p) => inCategory(p, cat.id));
+  const shown = products
+    .filter((p) => inCategory(p, cat.id))
+    .sort((a, b) => categoryPosition(a, cat.id) - categoryPosition(b, cat.id));
   const desc = pick(cat.description_en, cat.description_ar);
   return (
     <div>

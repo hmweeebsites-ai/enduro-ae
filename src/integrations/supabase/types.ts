@@ -231,14 +231,17 @@ export type Database = {
         Row: {
           category_id: string
           product_id: string
+          sort_order: number
         }
         Insert: {
           category_id: string
           product_id: string
+          sort_order?: number
         }
         Update: {
           category_id?: string
           product_id?: string
+          sort_order?: number
         }
         Relationships: [
           {

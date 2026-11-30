@@ -44,3 +44,4 @@ use the editor.
 - Keep the language context in a separate non-component module so dictionary/provider hot updates do not disconnect mounted consumers.
 - Keep the cart context in `cart-context.ts` (non-component module) for the same hot-update reason.
 - Categories live in `categories` + `product_categories` (many-to-many); storefront nav, homepage tiles/filters and `/category/$slug` all read them dynamically — never hardcode category names.
+- Product order inside a category is `product_categories.sort_order`; the product editor diffs category links (never delete-all/reinsert) so positions survive edits.

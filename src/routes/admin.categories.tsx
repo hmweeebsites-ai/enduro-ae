@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical, ImagePlus, Pencil, Plus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
@@ -199,6 +199,9 @@ function Categories() {
                 <Button size="icon" variant="ghost" aria-label="Move down" onClick={() => reorder(i, i + 1)}><ArrowDown className="h-4 w-4" /></Button>
                 <Button size="icon" variant="ghost" aria-label={c.is_visible ? "Hide" : "Show"} onClick={() => toggle(c)}>
                   {c.is_visible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                </Button>
+                <Button asChild size="sm" variant="outline" className="mr-1">
+                  <Link to="/admin/category/$id" params={{ id: c.id }}>Products</Link>
                 </Button>
                 <Button size="icon" variant="ghost" aria-label="Edit" onClick={() => open(c)}><Pencil className="h-4 w-4" /></Button>
                 <Button size="icon" variant="ghost" aria-label="Delete" onClick={() => del(c)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
