@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import type { Product } from "@/lib/store";
+import { slugify, uniqueSlug } from "@/lib/slug";
 
 export const Route = createFileRoute("/admin/products/$id")({ component: EditProduct });
 
@@ -121,11 +122,21 @@ function EditProduct() {
       toast.error("Stock quantity must be a whole number of 0 or more");
       return;
     }
-    const slug = (f.slug || f.name_en)
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
     setBusy(true);
+    const base = slugify(f.slug || f.name_en);
+    const { data: clash, error: ce } = await supabase
+      .from("products")
+      .select("id,slug")
+      .or(`slug.eq.${base},slug.like.${base}-%`);
+    if (ce) {
+      setBusy(false);
+      toast.error(ce.message);
+      return;
+    }
+    const slug = uniqueSlug(
+      base,
+      (clash ?? []).filter((x) => x.id !== id).map((x) => x.slug),
+    );
     const row = {
       ...f,
       slug,
@@ -137,9 +148,12 @@ function EditProduct() {
       : await supabase.from("products").update(row).eq("id", id).select("id").single();
     setBusy(false);
     if (r.error) {
-      toast.error(r.error.message);
+      toast.error(
+        r.error.code === "23505" ? "That web address is taken, please save again." : r.error.message,
+      );
       return;
     }
+    if (slug !== f.slug) setF((cur) => ({ ...cur, slug }));
     if (isNew && r.data && pending.length) {
       setBusy(true);
       try {
