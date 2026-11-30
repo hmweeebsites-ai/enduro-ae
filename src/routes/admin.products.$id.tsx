@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import type { Product } from "@/lib/store";
+import { adminCategoriesQuery, type Product } from "@/lib/store";
 import { slugify, uniqueSlug } from "@/lib/slug";
 
 export const Route = createFileRoute("/admin/products/$id")({ component: EditProduct });
@@ -63,12 +63,14 @@ function EditProduct() {
       (
         await supabase
           .from("products")
-          .select("*, product_images(*), product_variants(*)")
+          .select("*, product_images(*), product_variants(*), product_categories(category_id)")
           .eq("id", id)
           .single()
       ).data as Product | null,
   });
   const [f, setF] = useState(empty);
+  const { data: allCats = [] } = useQuery(adminCategoriesQuery);
+  const [cats, setCats] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const replaceRef = useRef<HTMLInputElement>(null);
@@ -89,6 +91,9 @@ function EditProduct() {
       [n[i], n[j]] = [n[j]!, n[i]!];
       return n;
     });
+  useEffect(() => {
+    if (p) setCats((p.product_categories ?? []).map((c) => c.category_id));
+  }, [p]);
   useEffect(() => {
     if (p)
       setF({
@@ -154,6 +159,17 @@ function EditProduct() {
       return;
     }
     if (slug !== f.slug) setF((cur) => ({ ...cur, slug }));
+    if (r.data) {
+      const pid = r.data.id;
+      const d = await supabase.from("product_categories").delete().eq("product_id", pid);
+      const ins = cats.length
+        ? await supabase
+            .from("product_categories")
+            .insert(cats.map((category_id) => ({ product_id: pid, category_id })))
+        : { error: null };
+      if (d.error || ins.error) toast.error((d.error ?? ins.error)!.message);
+      qc.invalidateQueries({ queryKey: ["categories"] });
+    }
     if (isNew && r.data && pending.length) {
       setBusy(true);
       try {
@@ -375,6 +391,32 @@ function EditProduct() {
             )
           )}
         </div>
+      </div>
+      <div className="mt-6">
+        <Label>Categories</Label>
+        {allCats.length ? (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {allCats.map((c) => {
+              const on = cats.includes(c.id);
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setCats((x) => (on ? x.filter((y) => y !== c.id) : [...x, c.id]))}
+                  className={`border px-3 py-1.5 text-sm ${on ? "border-foreground bg-foreground text-background" : "border-border"}`}
+                >
+                  {c.name_en}
+                  {!c.is_visible && " (hidden)"}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="mt-2 text-sm text-muted-foreground">
+            No categories yet. Add them under <Link to="/admin/categories" className="underline">Categories</Link>.
+          </p>
+        )}
       </div>
       <div className="mt-6 flex flex-wrap gap-6">
         {sw("is_published", "Published")}

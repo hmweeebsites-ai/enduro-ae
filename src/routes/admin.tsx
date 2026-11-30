@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useMatch } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { LayoutDashboard, LogOut, Package, Settings, ShoppingCart, Star } from "lucide-react";
+import { FolderTree, LayoutDashboard, LogOut, Package, Settings, ShoppingCart, Star } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Bell, BellOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -72,6 +72,7 @@ function AdminLayout() {
     { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
     { to: "/admin/orders", label: "Orders", icon: ShoppingCart },
     { to: "/admin/products", label: "Products", icon: Package },
+    { to: "/admin/categories", label: "Categories", icon: FolderTree },
     { to: "/admin/reviews", label: "Reviews", icon: Star },
     { to: "/admin/settings", label: "Settings", icon: Settings },
   ] as const;

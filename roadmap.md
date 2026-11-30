@@ -16,6 +16,7 @@
 - [x] Fixed price AED 130 everywhere
 - [ ] Ziina test mode integrated with signed webhook and duplicate safeguards; API creation/resume verified (blocked: Ziina bot check requires a manual hosted-card completion before live mode)
 - [ ] No videos found in uploads yet (blocked: user upload)
+- [x] Dynamic admin-managed categories (nav, homepage, category pages)
 - [x] English only (Arabic removed per owner)
 - [x] Desert animated sunglasses section on homepage
 - [x] New brief: intro, filters, gallery, how-to-order, FAQ (English only)

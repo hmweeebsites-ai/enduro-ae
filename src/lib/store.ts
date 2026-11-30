@@ -5,11 +5,13 @@ import type { Database } from "@/integrations/supabase/types";
 export type Product = Database["public"]["Tables"]["products"]["Row"] & {
   product_images: Database["public"]["Tables"]["product_images"]["Row"][];
   product_variants: Database["public"]["Tables"]["product_variants"]["Row"][];
+  product_categories?: { category_id: string }[];
 };
+export type Category = Database["public"]["Tables"]["categories"]["Row"];
 export type Settings = Database["public"]["Tables"]["store_settings"]["Row"];
 export type PageKey = "about" | "shipping" | "returns" | "privacy" | "terms";
 
-const sel = "*, product_images(*), product_variants(*)";
+const sel = "*, product_images(*), product_variants(*), product_categories(category_id)";
 const sortMedia = (p: Product) => ({
   ...p,
   product_images: [...p.product_images].sort((a, b) => a.sort_order - b.sort_order),
@@ -42,6 +44,34 @@ export const productQuery = (slug: string) =>
       return data ? sortMedia(data as Product) : null;
     },
   });
+// Storefront: RLS returns only visible categories to shoppers.
+export const categoriesQuery = queryOptions({
+  queryKey: ["categories", "public"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("categories")
+      .select("*")
+      .eq("is_visible", true)
+      .order("sort_order")
+      .order("created_at");
+    if (error) throw error;
+    return data as Category[];
+  },
+});
+export const adminCategoriesQuery = queryOptions({
+  queryKey: ["categories", "admin"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("categories")
+      .select("*, product_categories(product_id)")
+      .order("sort_order")
+      .order("created_at");
+    if (error) throw error;
+    return data as (Category & { product_categories: { product_id: string }[] })[];
+  },
+});
+export const inCategory = (p: Product, categoryId: string) =>
+  (p.product_categories ?? []).some((c) => c.category_id === categoryId);
 export const settingsQuery = queryOptions({
   queryKey: ["settings"],
   queryFn: async () => {

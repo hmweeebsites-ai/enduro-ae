@@ -4,13 +4,14 @@ import { Menu, ShoppingBag, X } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { useI18n } from "@/lib/i18n";
-import { settingsQuery } from "@/lib/store";
+import { categoriesQuery, settingsQuery } from "@/lib/store";
 
 export function Header() {
   const { t, pick } = useI18n();
   const { count } = useCart();
   const [open, setOpen] = useState(false);
   const { data: s } = useQuery(settingsQuery);
+  const { data: cats = [] } = useQuery(categoriesQuery);
   const ann = pick(s?.announcement_en, s?.announcement_ar);
   const links = [
     { to: "/shop", label: t("nav_shop") },
@@ -44,6 +45,17 @@ export function Header() {
                 {l.label}
               </Link>
             ))}
+            {cats.map((c) => (
+              <Link
+                key={c.id}
+                to="/category/$slug"
+                params={{ slug: c.slug }}
+                className="eyebrow text-muted-foreground transition-colors hover:text-foreground"
+                activeProps={{ className: "text-foreground" }}
+              >
+                {pick(c.name_en, c.name_ar)}
+              </Link>
+            ))}
           </nav>
           <div className="flex items-center gap-4">
             <Link to="/cart" className="relative" aria-label={t("cart")}>
@@ -66,6 +78,17 @@ export function Header() {
                 className="py-3 font-display text-2xl"
               >
                 {l.label}
+              </Link>
+            ))}
+            {cats.map((c) => (
+              <Link
+                key={c.id}
+                to="/category/$slug"
+                params={{ slug: c.slug }}
+                onClick={() => setOpen(false)}
+                className="py-3 font-display text-2xl"
+              >
+                {pick(c.name_en, c.name_ar)}
               </Link>
             ))}
           </nav>

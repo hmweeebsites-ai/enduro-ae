@@ -99,6 +99,13 @@
       "when": 1795724603008,
       "tag": "0013_manual_online_payment_method",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796061279859,
+      "tag": "0014_categories",
+      "breakpoints": true
     }
   ]
 }

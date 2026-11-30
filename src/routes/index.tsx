@@ -15,6 +15,8 @@ import heroSunOriginal from "@/assets/enduro-hero-original-sun.jpeg.asset.json";
 import { createPhotoAllocator } from "@/lib/home-media";
 import { productCardPhotos } from "@/lib/product-card-media";
 import {
+  categoriesQuery,
+  inCategory,
   LIFESTYLE,
   productsQuery,
   reviewsQuery,
@@ -48,12 +50,13 @@ function Home() {
   const { data: reviews = [] } = useQuery(reviewsQuery);
   const { data: s } = useQuery(settingsQuery);
   const price = Number(s?.unit_price ?? FIXED_PRICE_AED);
-  const [category, setCategory] = useState<"All" | "Sunglasses">("All");
+  const { data: cats = [] } = useQuery(categoriesQuery);
+  const [category, setCategory] = useState<string>("all");
   const videos = products
     .flatMap((p) => p.product_images.filter((m) => m.kind === "video"))
     .slice(0, 2);
   const take = createPhotoAllocator([horseRiderHero.url, riderBrandStory.url, heroClearOriginal.url, heroSunOriginal.url]);
-  const cards = products.map((product) => ({ product, images: productCardPhotos(product) }));
+  const cards = products.filter((p) => category === "all" || inCategory(p, category)).map((product) => ({ product, images: productCardPhotos(product) }));
   // Gallery uniqueness must never suppress a product's own assigned photo.
   take(cards.flatMap((card) => card.images));
   const storyImage = take(LIFESTYLE.slice(1, 2))[0];
@@ -107,6 +110,34 @@ function Home() {
 
       <DesertHero price={price} />
 
+      {cats.length > 0 && (
+        <section aria-label="Shop by category" className="mx-auto max-w-7xl px-4 pt-20 md:px-8">
+          <h2 className="text-3xl uppercase md:text-5xl">Shop by category</h2>
+          <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {cats.map((c) => (
+              <Link
+                key={c.id}
+                to="/category/$slug"
+                params={{ slug: c.slug }}
+                className="group relative block aspect-[4/3] overflow-hidden bg-ink text-ink-foreground"
+              >
+                {c.image_url && (
+                  <img
+                    src={c.image_url}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover opacity-75 transition-transform duration-500 group-hover:scale-105"
+                  />
+                )}
+                <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-4 font-display text-xl uppercase md:text-2xl">
+                  {pick(c.name_en, c.name_ar)}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section id="collection" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 md:px-8">
         <div className="flex flex-col gap-8 border-b border-border pb-8 md:flex-row md:items-end md:justify-between">
           <div>
@@ -114,19 +145,26 @@ function Home() {
             <h2 className="mt-3 text-4xl uppercase md:text-6xl">{t("all_eyewear")}</h2>
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Product categories">
-            {(["All", "Sunglasses"] as const).map((c) => (
+            {[
+              { id: "all", label: "All", n: products.length },
+              ...cats.map((c) => ({
+                id: c.id,
+                label: pick(c.name_en, c.name_ar),
+                n: products.filter((p) => inCategory(p, c.id)).length,
+              })),
+            ].map((c) => (
               <button
-                key={c}
+                key={c.id}
                 type="button"
-                aria-pressed={category === c}
-                onClick={() => setCategory(c)}
+                aria-pressed={category === c.id}
+                onClick={() => setCategory(c.id)}
                 className={`eyebrow border px-4 py-2.5 transition-colors duration-300 ${
-                  category === c
+                  category === c.id
                     ? "border-foreground bg-foreground text-background"
                     : "border-border bg-transparent hover:border-foreground"
                 }`}
               >
-                {c} <span className="ml-1 opacity-60">{products.length}</span>
+                {c.label} <span className="ml-1 opacity-60">{c.n}</span>
               </button>
             ))}
           </div>
