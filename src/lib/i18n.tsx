@@ -99,7 +99,7 @@ const dict = {
   contact_title: ["Contact us", "تواصل معنا"],
   phone: ["Phone", "الهاتف"],
   required: ["Required", "مطلوب"],
-  invalid_phone: ["Enter a valid UAE mobile number", "أدخل رقم جوال إماراتي صحيح"],
+  invalid_phone: ["Enter a valid mobile number for the selected country", "أدخل رقم جوال صحيح للدولة المختارة"],
   pay_pending: ["Waiting for payment confirmation from Ziina…", "بانتظار تأكيد الدفع من زينة…"],
   pay_now: ["Complete payment", "إتمام الدفع"],
 } as const;

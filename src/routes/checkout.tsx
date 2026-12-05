@@ -11,7 +11,9 @@ import { useCart } from "@/lib/cart";
 import { EMIRATE_AR, useI18n } from "@/lib/i18n";
 import { getPaymentAvailability, placeOrder } from "@/lib/orders.functions";
 import type { CheckoutPaymentMethod } from "@/lib/checkout-payment";
-import { calcTotals, deliveryFeeFor, FIXED_PRICE_AED, formatAED, productPrice, isValidUaeMobile } from "@/lib/pricing";
+import { calcTotals, deliveryFeeFor, FIXED_PRICE_AED, formatAED, productPrice } from "@/lib/pricing";
+import { countryByIso, isValidNational, toInternational } from "@/lib/phone";
+import { PhoneField } from "@/components/site/PhoneField";
 import { productsQuery, settingsQuery } from "@/lib/store";
 
 export const Route = createFileRoute("/checkout")({
@@ -54,6 +56,7 @@ function Checkout() {
     address: "",
     delivery_notes: "",
   });
+  const [phoneCountry, setPhoneCountry] = useState(countryByIso("AE"));
   const [errs, setErrs] = useState<Partial<Record<keyof F, string>>>({});
   const [method, setMethod] = useState<CheckoutPaymentMethod | "">("");
   const [busy, setBusy] = useState(false);
@@ -95,7 +98,7 @@ function Checkout() {
     e.preventDefault();
     const er: typeof errs = {};
     if (f.customer_name.trim().length < 2) er.customer_name = t("required");
-    if (!isValidUaeMobile(f.phone)) er.phone = t("invalid_phone");
+    if (!isValidNational(phoneCountry, f.phone)) er.phone = t("invalid_phone");
     if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) er.email = "Invalid email";
     if (!f.emirate) er.emirate = t("required");
     if (f.area.trim().length < 2) er.area = t("required");
@@ -108,6 +111,7 @@ function Checkout() {
       const r = await place({
         data: {
           ...f,
+          phone: toInternational(phoneCountry, f.phone),
           payment_method: method,
           checkoutKey: submissionKey,
           lang,
@@ -153,13 +157,19 @@ function Checkout() {
         <h1 className="text-5xl uppercase">{t("checkout")}</h1>
         <h2 className="eyebrow">{t("delivery_details")}</h2>
         {field("customer_name", t("full_name"), { autoComplete: "name", maxLength: 100 })}
-        {field("phone", t("mobile"), {
-          type: "tel",
-          inputMode: "tel",
-          autoComplete: "tel",
-          placeholder: "05X XXX XXXX",
-          dir: "ltr",
-        })}
+        <div className="grid gap-2">
+          <Label htmlFor="phone">{t("mobile")}</Label>
+          <PhoneField
+            id="phone"
+            country={phoneCountry}
+            onCountry={setPhoneCountry}
+            value={f.phone}
+            onChange={(v) => setF({ ...f, phone: v })}
+            invalid={!!errs.phone}
+            lang={lang}
+          />
+          {errs.phone && <p className="text-xs text-destructive">{errs.phone}</p>}
+        </div>
         {field("email", t("email_opt"), { type: "email", autoComplete: "email", dir: "ltr" })}
         <div className="grid gap-2">
           <Label htmlFor="emirate">{t("emirate")}</Label>

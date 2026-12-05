@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { checkoutPaymentAvailability, checkoutPaymentMethod } from "./checkout-payment";
-import { calcTotals, deliveryFeeFor, productPrice, isValidUaeMobile, normalizePhone } from "./pricing";
+import { parseSupportedPhone } from "./phone";
+import { calcTotals, deliveryFeeFor, productPrice, normalizePhone } from "./pricing";
 
 const ZIINA_API = "https://api-v2.ziina.com/api";
 
@@ -42,7 +43,7 @@ export const getPaymentAvailability = createServerFn({ method: "GET" }).handler(
 export const placeOrder = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => orderInput.parse(d))
   .handler(async ({ data }) => {
-    if (!isValidUaeMobile(data.phone)) throw new Error("Invalid phone number");
+    if (!parseSupportedPhone(data.phone)) throw new Error("Invalid phone number");
     const db = await admin();
     const { data: s, error: se } = await db.from("store_settings").select("*").eq("id", 1).single();
     if (se || !s) throw new Error("Store unavailable");
