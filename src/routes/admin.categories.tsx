@@ -17,6 +17,28 @@ export const Route = createFileRoute("/admin/categories")({ component: Categorie
 const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
 const blank = { name_en: "", name_ar: "", description_en: "", description_ar: "", slug: "", is_visible: true, image_url: null as string | null };
 
+const HIDDEN_LINK_TTL = 60 * 60 * 24;
+const pathOf = (url: string | null) => {
+  const m = url?.match(/\/product-media\/([^?]+)/)?.[1];
+  return m ? decodeURIComponent(m) : null;
+};
+/** Deletes the stored file so any previously issued link stops working. */
+async function removeImage(url: string | null) {
+  const path = pathOf(url);
+  if (path) await supabase.storage.from("product-media").remove([path]);
+}
+/** Moves the image to a fresh random path so old links die, then signs it for the new visibility. */
+async function rotateImage(url: string, visible: boolean) {
+  const from = pathOf(url);
+  if (!from) return url;
+  const to = `categories/${crypto.randomUUID()}.${from.split(".").pop() || "jpg"}`;
+  const { error } = await supabase.storage.from("product-media").move(from, to);
+  if (error) throw error;
+  const { data, error: e2 } = await supabase.storage.from("product-media").createSignedUrl(to, visible ? TEN_YEARS : HIDDEN_LINK_TTL);
+  if (e2 || !data) throw e2 ?? new Error("Could not refresh image link");
+  return data.signedUrl;
+}
+
 async function uploadImage(file: File) {
   const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
   const path = `categories/${crypto.randomUUID()}.${ext}`;
@@ -50,13 +72,26 @@ function Categories() {
     setBusy(true);
     const base = slugify(f.slug || f.name_en);
     const slug = uniqueSlug(base, list.filter((c) => c.id !== editing).map((c) => c.slug));
-    const row = { ...f, name_en: f.name_en.trim(), name_ar: f.name_ar.trim(), slug, updated_at: new Date().toISOString() };
+    const prev = editing === "new" ? null : list.find((c) => c.id === editing);
+    let image_url = f.image_url;
+    try {
+      if (image_url && prev && image_url === prev.image_url && prev.is_visible !== f.is_visible)
+        image_url = await rotateImage(image_url, f.is_visible);
+      else if (image_url && image_url !== prev?.image_url && !f.is_visible)
+        image_url = await rotateImage(image_url, false);
+    } catch (e) {
+      setBusy(false);
+      toast.error(e instanceof Error ? e.message : "Could not update image");
+      return;
+    }
+    const row = { ...f, image_url, name_en: f.name_en.trim(), name_ar: f.name_ar.trim(), slug, updated_at: new Date().toISOString() };
     const r =
       editing === "new"
         ? await supabase.from("categories").insert({ ...row, sort_order: list.length ? Math.max(...list.map((c) => c.sort_order)) + 1 : 0 })
         : await supabase.from("categories").update(row).eq("id", editing!);
     setBusy(false);
     if (r.error) { toast.error(r.error.message); return; }
+    if (prev?.image_url && prev.image_url !== f.image_url) await removeImage(prev.image_url);
     toast.success("Category saved");
     setEditing(null);
     refresh();
@@ -80,12 +115,20 @@ function Categories() {
     if (!confirm(`Delete the category “${c.name_en}”? Products in it are kept, they are only removed from this category.`)) return;
     const { error } = await supabase.from("categories").delete().eq("id", c.id);
     if (error) { toast.error(error.message); return; }
+    await removeImage(c.image_url);
     toast.success("Category deleted");
     refresh();
   };
 
   const toggle = async (c: Category) => {
-    const { error } = await supabase.from("categories").update({ is_visible: !c.is_visible }).eq("id", c.id);
+    let image_url = c.image_url;
+    try {
+      if (image_url) image_url = await rotateImage(image_url, !c.is_visible);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not update image");
+      return;
+    }
+    const { error } = await supabase.from("categories").update({ is_visible: !c.is_visible, image_url }).eq("id", c.id);
     if (error) { toast.error(error.message); return; }
     refresh();
   };
