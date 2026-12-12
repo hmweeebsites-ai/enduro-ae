@@ -76,6 +76,7 @@ function EditProduct() {
   const { data: allCats = [] } = useQuery(adminCategoriesQuery);
   const { category: presetCat } = Route.useSearch();
   const [cats, setCats] = useState<string[]>(isNew && presetCat ? [presetCat] : []);
+  const [categoryToAdd, setCategoryToAdd] = useState("");
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const replaceRef = useRef<HTMLInputElement>(null);
@@ -403,32 +404,69 @@ function EditProduct() {
           )}
         </div>
       </div>
-      <div className="mt-6">
-        <Label>Categories</Label>
+      <section className="mt-8 border border-border bg-card p-4">
+        <Label htmlFor="product-category">Categories</Label>
+        <p className="mt-1 text-xs text-muted-foreground">Choose where this product appears. You can add it to more than one category, then save the product.</p>
         {allCats.length ? (
-          <div className="mt-2 flex flex-wrap gap-2">
-            {allCats.map((c) => {
-              const on = cats.includes(c.id);
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setCats((x) => (on ? x.filter((y) => y !== c.id) : [...x, c.id]))}
-                  className={`border px-3 py-1.5 text-sm ${on ? "border-foreground bg-foreground text-background" : "border-border"}`}
-                >
-                  {c.name_en}
-                  {!c.is_visible && " (hidden)"}
-                </button>
-              );
-            })}
-          </div>
+          <>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <select
+                id="product-category"
+                className="h-10 min-w-0 flex-1 border border-input bg-background px-3 text-sm"
+                value={categoryToAdd}
+                onChange={(e) => setCategoryToAdd(e.target.value)}
+              >
+                <option value="">Choose a category…</option>
+                {allCats.filter((c) => !cats.includes(c.id)).map((c) => (
+                  <option key={c.id} value={c.id}>{c.name_en}{!c.is_visible ? " (hidden)" : ""}</option>
+                ))}
+              </select>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!categoryToAdd}
+                onClick={() => {
+                  if (!categoryToAdd) return;
+                  setCats((current) => [...current, categoryToAdd]);
+                  setCategoryToAdd("");
+                }}
+              >
+                Add to category
+              </Button>
+            </div>
+            <div className="mt-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">This product appears in</p>
+              {cats.length ? (
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {cats.map((categoryId) => {
+                    const category = allCats.find((c) => c.id === categoryId);
+                    if (!category) return null;
+                    return (
+                      <li key={categoryId} className="flex items-center gap-2 border border-border bg-secondary px-3 py-2 text-sm">
+                        <span>{category.name_en}{!category.is_visible ? " (hidden)" : ""}</span>
+                        <button
+                          type="button"
+                          className="text-xs text-muted-foreground underline underline-offset-2"
+                          aria-label={`Remove from ${category.name_en}`}
+                          onClick={() => setCats((current) => current.filter((idToKeep) => idToKeep !== categoryId))}
+                        >
+                          Remove
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="mt-2 text-sm text-muted-foreground">No categories selected. Choose one from the dropdown above.</p>
+              )}
+            </div>
+          </>
         ) : (
           <p className="mt-2 text-sm text-muted-foreground">
             No categories yet. Add them under <Link to="/admin/categories" className="underline">Categories</Link>.
           </p>
         )}
-      </div>
+      </section>
       <div className="mt-6 flex flex-wrap gap-6">
         {sw("is_published", "Published")}
         {sw("in_stock", "In stock")}

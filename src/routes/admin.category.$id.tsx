@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowLeft, ArrowUp, Pencil, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, GripVertical, Pencil, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -40,6 +40,7 @@ function CategoryProducts() {
   const [pick, setPick] = useState("");
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [busy, setBusy] = useState(false);
+  const [drag, setDrag] = useState<number | null>(null);
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["admin"] });
@@ -123,98 +124,139 @@ function CategoryProducts() {
     if (ok) setDrafts(({ [p.id]: _, ...rest }) => rest);
   };
 
-  if (!cat && !isLoading) return <p className="text-muted-foreground">Category not found. <Link to="/admin/categories" className="underline">Back</Link></p>;
+  if (!cat && !isLoading) return <p className="text-muted-foreground">Category not found. <Link to="/admin/categories" className="underline">Back to categories</Link></p>;
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        <div className="min-w-0">
-          <Link to="/admin/categories" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
-            <ArrowLeft className="h-4 w-4" /> Categories
-          </Link>
-          <h1 className="truncate text-3xl uppercase">{cat?.name_en ?? "…"}</h1>
-          <p className="text-sm text-muted-foreground">{inside.length} products · order here is the order shoppers see</p>
+    <div className="max-w-6xl space-y-6">
+      <div>
+        <Link to="/admin/categories" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
+          <ArrowLeft className="h-4 w-4" /> Back to categories
+        </Link>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-3xl uppercase">{cat?.name_en ?? "…"}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Choose the products in this category and arrange the order customers see.</p>
+          </div>
+          <Button asChild>
+            <Link to="/admin/products/$id" params={{ id: "new" }} search={{ category: id }}>
+              <Plus className="h-4 w-4" /> Create new product
+            </Link>
+          </Button>
         </div>
-        <Button asChild>
-          <Link to="/admin/products/$id" params={{ id: "new" }} search={{ category: id }}>
-            <Plus className="mr-1 h-4 w-4" /> New product
-          </Link>
-        </Button>
       </div>
 
-      <div className="flex flex-col gap-2 border p-3 sm:flex-row sm:items-center">
-        <select
-          aria-label="Add existing product"
-          className="h-10 min-w-0 flex-1 border bg-background px-2 text-sm"
-          value={pick}
-          onChange={(e) => setPick(e.target.value)}
-        >
-          <option value="">Add an existing product…</option>
-          {outside.map((p) => (
-            <option key={p.id} value={p.id}>{p.name_en}{p.is_published ? "" : " (hidden)"}</option>
-          ))}
-        </select>
-        <Button onClick={addExisting} disabled={!pick || busy}>Add to category</Button>
-      </div>
+      <section className="border border-border bg-card p-4">
+        <h2 className="text-xl uppercase">Add an existing product</h2>
+        <p className="mt-1 text-xs text-muted-foreground">Select a product from the dropdown, then select Add. This does not change or duplicate the product.</p>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <select
+            aria-label="Choose a product to add"
+            className="h-10 min-w-0 flex-1 border border-input bg-background px-3 text-sm"
+            value={pick}
+            onChange={(e) => setPick(e.target.value)}
+          >
+            <option value="">Choose a product…</option>
+            {outside.map((p) => (
+              <option key={p.id} value={p.id}>{p.name_en}{p.is_published ? "" : " (hidden)"}</option>
+            ))}
+          </select>
+          <Button onClick={addExisting} disabled={!pick || busy}>Add to this category</Button>
+        </div>
+        {!isLoading && !outside.length && <p className="mt-2 text-xs text-muted-foreground">Every product is already in this category.</p>}
+      </section>
 
-      <ul className="divide-y border">
-        {isLoading && <li className="p-6 text-sm text-muted-foreground">Loading…</li>}
-        {!isLoading && !inside.length && <li className="p-6 text-sm text-muted-foreground">No products in this category yet.</li>}
-        {inside.map((p, i) => {
-          const v = draft(p);
-          const img = [...p.product_images].sort((a, b) => a.sort_order - b.sort_order).find((m) => m.kind === "image");
-          const stockNum = Number(v.stock);
-          return (
-            <li key={p.id} className="space-y-3 p-3">
-              <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
-                <div className="h-14 w-16 shrink-0 overflow-hidden bg-muted">
-                  {img && <img src={img.url} alt="" className="h-full w-full object-contain" />}
+      <section>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="text-2xl uppercase">Products in this category</h2>
+            <p className="mt-1 text-xs text-muted-foreground">Drag a product or use Move up and Move down. The first product appears first on the website.</p>
+          </div>
+          <span className="text-sm text-muted-foreground">{inside.length} {inside.length === 1 ? "product" : "products"}</span>
+        </div>
+        <ul className="mt-3 divide-y divide-border border border-border bg-card">
+          {isLoading && <li className="p-6 text-sm text-muted-foreground">Loading…</li>}
+          {!isLoading && !inside.length && <li className="p-6 text-sm text-muted-foreground">No products yet. Add an existing product above or create a new one.</li>}
+          {inside.map((p, i) => {
+            const v = draft(p);
+            const img = [...p.product_images].sort((a, b) => a.sort_order - b.sort_order).find((m) => m.kind === "image");
+            const stockNum = Number(v.stock);
+            return (
+              <li
+                key={p.id}
+                draggable={!busy}
+                onDragStart={() => setDrag(i)}
+                onDragEnd={() => setDrag(null)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => {
+                  if (drag !== null) reorder(drag, i);
+                  setDrag(null);
+                }}
+                className={`p-4 ${drag === i ? "opacity-50" : ""}`}
+              >
+                <div className="flex items-center gap-3">
+                  <GripVertical className="h-5 w-5 shrink-0 cursor-grab opacity-50" aria-label="Drag to reorder" />
+                  <span className="w-5 shrink-0 text-center text-xs text-muted-foreground">{i + 1}</span>
+                  <div className="h-14 w-16 shrink-0 overflow-hidden bg-muted">
+                    {img && <img src={img.url} alt="" className="h-full w-full object-contain" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{p.name_en}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {stockNum === 0 ? "Out of stock" : isLowStock(stockNum) ? `Low stock: ${stockNum} left` : `${stockNum} in stock`}
+                      {!p.is_published && " · Hidden from website"}
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="truncate font-semibold">{p.name_en}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {p.product_images.length} photos
-                    {stockNum === 0 ? " · Out of stock" : isLowStock(stockNum) ? " · Low stock" : ""}
-                    {!p.is_published && " · Hidden"}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center">
-                  <Button size="icon" variant="ghost" aria-label="Move up" disabled={busy} onClick={() => reorder(i, i - 1)}><ArrowUp className="h-4 w-4" /></Button>
-                  <Button size="icon" variant="ghost" aria-label="Move down" disabled={busy} onClick={() => reorder(i, i + 1)}><ArrowDown className="h-4 w-4" /></Button>
-                  <Button asChild size="icon" variant="ghost" aria-label="Edit details and photos">
-                    <Link to="/admin/products/$id" params={{ id: p.id }}><Pencil className="h-4 w-4" /></Link>
+
+                <div className="mt-3 flex flex-wrap gap-2 sm:pl-12">
+                  <Button size="sm" variant="outline" disabled={busy || i === 0} onClick={() => reorder(i, i - 1)}><ArrowUp className="h-4 w-4" /> Move up</Button>
+                  <Button size="sm" variant="outline" disabled={busy || i === inside.length - 1} onClick={() => reorder(i, i + 1)}><ArrowDown className="h-4 w-4" /> Move down</Button>
+                  <Button asChild size="sm" variant="outline">
+                    <Link to="/admin/products/$id" params={{ id: p.id }}><Pencil className="h-4 w-4" /> Edit product</Link>
                   </Button>
-                  <Button size="icon" variant="ghost" aria-label="Remove from category" disabled={busy} onClick={() => remove(p)}><X className="h-4 w-4 text-destructive" /></Button>
+                  <Button size="sm" variant="ghost" className="text-destructive" disabled={busy} onClick={() => remove(p)}><X className="h-4 w-4" /> Remove from category</Button>
                 </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(3,minmax(0,8rem))_auto_minmax(0,1fr)_auto] sm:items-end">
-                <label className="text-xs">Price (AED)
-                  <Input inputMode="decimal" value={v.price} onChange={(e) => setDraft(p, { price: e.target.value })} />
-                </label>
-                <label className="text-xs">Sale price
-                  <Input inputMode="decimal" placeholder="None" value={v.sale} onChange={(e) => setDraft(p, { sale: e.target.value })} />
-                </label>
-                <label className="text-xs">Stock
-                  <Input inputMode="numeric" value={v.stock} onChange={(e) => setDraft(p, { stock: e.target.value })} />
-                </label>
-                <label className="flex h-10 items-center gap-2 text-xs">
-                  <Switch checked={v.published} onCheckedChange={(c) => setDraft(p, { published: c })} /> Available
-                </label>
-                <select
-                  aria-label={`Move ${p.name_en} to category`}
-                  className="h-10 min-w-0 border bg-background px-2 text-xs"
-                  value=""
-                  onChange={(e) => moveTo(p, e.target.value)}
-                >
-                  <option value="">Move to…</option>
-                  {cats.filter((c) => c.id !== id).map((c) => <option key={c.id} value={c.id}>{c.name_en}</option>)}
-                </select>
-                <Button size="sm" className="h-10" disabled={busy || !drafts[p.id]} onClick={() => save(p)}>Save</Button>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+
+                <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] sm:items-end sm:pl-12">
+                  <label className="grid gap-1 text-xs font-medium">
+                    Move to another category
+                    <select
+                      aria-label={`Move ${p.name_en} to another category`}
+                      className="h-10 min-w-0 border border-input bg-background px-3 text-sm font-normal"
+                      value=""
+                      disabled={busy}
+                      onChange={(e) => moveTo(p, e.target.value)}
+                    >
+                      <option value="">Choose a category…</option>
+                      {cats.filter((c) => c.id !== id).map((c) => <option key={c.id} value={c.id}>{c.name_en}</option>)}
+                    </select>
+                  </label>
+                  <p className="text-xs text-muted-foreground sm:pb-3">Moving removes the product from this category only. It stays in your store.</p>
+                </div>
+
+                <details className="mt-3 border-t border-border pt-3 sm:ml-12">
+                  <summary className="cursor-pointer text-sm font-medium">Price, stock and availability</summary>
+                  <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(3,minmax(0,8rem))_auto_auto] sm:items-end">
+                    <label className="grid gap-1 text-xs">Price (AED)
+                      <Input inputMode="decimal" value={v.price} onChange={(e) => setDraft(p, { price: e.target.value })} />
+                    </label>
+                    <label className="grid gap-1 text-xs">Sale price (optional)
+                      <Input inputMode="decimal" placeholder="None" value={v.sale} onChange={(e) => setDraft(p, { sale: e.target.value })} />
+                    </label>
+                    <label className="grid gap-1 text-xs">Stock quantity
+                      <Input inputMode="numeric" value={v.stock} onChange={(e) => setDraft(p, { stock: e.target.value })} />
+                    </label>
+                    <label className="flex h-10 items-center gap-2 text-xs">
+                      <Switch checked={v.published} onCheckedChange={(c) => setDraft(p, { published: c })} /> Available
+                    </label>
+                    <Button size="sm" className="h-10" disabled={busy || !drafts[p.id]} onClick={() => save(p)}>Save changes</Button>
+                  </div>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </div>
   );
 }

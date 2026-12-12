@@ -148,75 +148,96 @@ function Categories() {
 
   const form = (
     <div className="mt-4 border border-border bg-card p-5">
-      <div className="grid gap-4 md:grid-cols-2">
-        <div>
-          <Label>Name (English)</Label>
-          <Input value={f.name_en} onChange={(e) => setF({ ...f, name_en: e.target.value })} />
+      <h2 className="text-xl uppercase">{editing === "new" ? "Add a category" : "Edit category"}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Only the English name is required. Everything else is optional.</p>
+      <div className="mt-5 grid gap-4 md:grid-cols-2">
+        <div className="grid gap-2">
+          <Label htmlFor="category-name">Category name</Label>
+          <Input id="category-name" placeholder="For example: Sunglasses" value={f.name_en} onChange={(e) => setF({ ...f, name_en: e.target.value })} />
         </div>
-        <div>
-          <Label>Name (Arabic)</Label>
-          <Input dir="rtl" value={f.name_ar} onChange={(e) => setF({ ...f, name_ar: e.target.value })} />
+        <div className="grid gap-2">
+          <Label htmlFor="category-description">Description (optional)</Label>
+          <Textarea id="category-description" placeholder="A short description for customers" value={f.description_en} onChange={(e) => setF({ ...f, description_en: e.target.value })} />
         </div>
-        <div>
-          <Label>Description (English)</Label>
-          <Textarea value={f.description_en} onChange={(e) => setF({ ...f, description_en: e.target.value })} />
-        </div>
-        <div>
-          <Label>Description (Arabic)</Label>
-          <Textarea dir="rtl" value={f.description_ar} onChange={(e) => setF({ ...f, description_ar: e.target.value })} />
-        </div>
-        <div>
-          <Label>Web address</Label>
-          <Input placeholder="auto from name" value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value })} />
-        </div>
-        <label className="flex items-center gap-3 self-end pb-2 text-sm">
-          <Switch checked={f.is_visible} onCheckedChange={(v) => setF({ ...f, is_visible: v })} /> Show on website
-        </label>
       </div>
-      <div className="mt-4">
-        <Label>Image</Label>
-        <div className="mt-2 flex items-center gap-4">
+      <label className="mt-5 flex items-center gap-3 text-sm">
+        <Switch checked={f.is_visible} onCheckedChange={(v) => setF({ ...f, is_visible: v })} />
+        Show this category on the website
+      </label>
+      <div className="mt-5">
+        <Label>Category image (optional)</Label>
+        <p className="mt-1 text-xs text-muted-foreground">This appears on the category tile and page.</p>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
           <div className="flex h-24 w-32 items-center justify-center overflow-hidden border border-border bg-muted">
-            {f.image_url ? <img src={f.image_url} alt="" className="h-full w-full object-cover" /> : <ImagePlus className="h-6 w-6 opacity-40" />}
+            {f.image_url ? <img src={f.image_url} alt="Category preview" className="h-full w-full object-cover" /> : <ImagePlus className="h-6 w-6 opacity-40" />}
           </div>
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => pickImage(e.target.files?.[0])} />
           <Button variant="outline" type="button" disabled={busy} onClick={() => fileRef.current?.click()}>
-            {f.image_url ? "Change image" : "Upload image"}
+            {f.image_url ? "Change image" : "Choose image"}
           </Button>
-          {f.image_url && (
-            <Button variant="ghost" type="button" onClick={() => setF({ ...f, image_url: null })}>
-              Remove
-            </Button>
-          )}
+          {f.image_url && <Button variant="ghost" type="button" onClick={() => setF({ ...f, image_url: null })}>Remove image</Button>}
         </div>
       </div>
-      <div className="mt-5 flex gap-3">
-        <Button onClick={save} disabled={busy}>Save</Button>
+      <details className="mt-5 border-t border-border pt-4">
+        <summary className="cursor-pointer text-sm font-medium">More options (Arabic text and web address)</summary>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="grid gap-2">
+            <Label>Name (Arabic)</Label>
+            <Input dir="rtl" value={f.name_ar} onChange={(e) => setF({ ...f, name_ar: e.target.value })} />
+          </div>
+          <div className="grid gap-2">
+            <Label>Description (Arabic)</Label>
+            <Textarea dir="rtl" value={f.description_ar} onChange={(e) => setF({ ...f, description_ar: e.target.value })} />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="category-web-address">Web address</Label>
+            <Input id="category-web-address" placeholder="Created automatically from the name" value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value })} />
+            <p className="text-xs text-muted-foreground">Leave this unchanged unless you need a custom address.</p>
+          </div>
+        </div>
+      </details>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <Button onClick={save} disabled={busy}>{busy ? "Saving…" : editing === "new" ? "Add category" : "Save changes"}</Button>
         <Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
       </div>
     </div>
   );
 
   return (
-    <div>
+    <div className="max-w-6xl">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-4xl uppercase">Categories</h1>
-        <Button onClick={() => open()}>
-          <Plus className="h-4 w-4" /> New category
+        <div>
+          <h1 className="text-4xl uppercase">Categories</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Organize your store in three simple steps. Changes appear on the website automatically.</p>
+        </div>
+        <Button onClick={() => open()} disabled={editing === "new"}>
+          <Plus className="h-4 w-4" /> Add category
         </Button>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Drag to reorder (or use the arrows). Assign products to categories on each product's edit page.
-      </p>
+
+      <ol className="mt-6 grid gap-3 sm:grid-cols-3">
+        <li className="border border-border bg-card p-4 text-sm"><span className="font-semibold">1. Add a category</span><p className="mt-1 text-xs text-muted-foreground">Give it a name and optional image.</p></li>
+        <li className="border border-border bg-card p-4 text-sm"><span className="font-semibold">2. Choose its products</span><p className="mt-1 text-xs text-muted-foreground">Use Manage products to add existing products or create new ones.</p></li>
+        <li className="border border-border bg-card p-4 text-sm"><span className="font-semibold">3. Arrange everything</span><p className="mt-1 text-xs text-muted-foreground">Drag rows or use the up and down buttons.</p></li>
+      </ol>
+
       {editing === "new" && form}
-      <ul className="mt-6 divide-y divide-border border border-border bg-card">
+      <div className="mt-8 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 className="text-2xl uppercase">Your categories</h2>
+          <p className="mt-1 text-xs text-muted-foreground">Top to bottom here is left to right on the website. Hidden categories remain visible only to you.</p>
+        </div>
+        <span className="text-sm text-muted-foreground">{list.length} {list.length === 1 ? "category" : "categories"}</span>
+      </div>
+      <ul className="mt-3 divide-y divide-border border border-border bg-card">
         {isLoading && <li className="p-6 text-sm text-muted-foreground">Loading…</li>}
-        {!isLoading && !list.length && <li className="p-6 text-sm text-muted-foreground">No categories yet.</li>}
+        {!isLoading && !list.length && <li className="p-6 text-sm text-muted-foreground">No categories yet. Use Add category to create your first one.</li>}
         {list.map((c, i) => (
           <li
             key={c.id}
             draggable={editing !== c.id}
             onDragStart={() => setDrag(i)}
+            onDragEnd={() => setDrag(null)}
             onDragOver={(e) => e.preventDefault()}
             onDrop={() => {
               if (drag !== null) reorder(drag, i);
@@ -224,33 +245,35 @@ function Categories() {
             }}
             className={drag === i ? "opacity-50" : ""}
           >
-            <div className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 p-3">
-              <GripVertical className="h-4 w-4 cursor-grab opacity-50" aria-hidden />
-              <div className="h-12 w-16 shrink-0 overflow-hidden bg-muted">
-                {c.image_url && <img src={c.image_url} alt="" className="h-full w-full object-cover" />}
+            <div className="p-4">
+              <div className="flex items-center gap-3">
+                <GripVertical className="h-5 w-5 shrink-0 cursor-grab opacity-50" aria-label="Drag to reorder" />
+                <span className="w-6 shrink-0 text-center text-xs text-muted-foreground">{i + 1}</span>
+                <div className="h-12 w-16 shrink-0 overflow-hidden bg-muted">
+                  {c.image_url && <img src={c.image_url} alt="" className="h-full w-full object-cover" />}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{c.name_en}</p>
+                  <p className="text-xs text-muted-foreground">{c.product_categories.length} {c.product_categories.length === 1 ? "product" : "products"}</p>
+                </div>
+                <span className={`shrink-0 px-2 py-1 text-[10px] font-bold uppercase ${c.is_visible ? "bg-secondary text-secondary-foreground" : "bg-muted text-muted-foreground"}`}>
+                  {c.is_visible ? "Visible" : "Hidden"}
+                </span>
               </div>
-              <div className="min-w-0">
-                <p className="truncate font-semibold">
-                  {c.name_en} {c.name_ar && <span className="font-normal text-muted-foreground" dir="rtl">· {c.name_ar}</span>}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {c.product_categories.length} products · /category/{c.slug} {!c.is_visible && "· Hidden"}
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center">
-                <Button size="icon" variant="ghost" aria-label="Move up" onClick={() => reorder(i, i - 1)}><ArrowUp className="h-4 w-4" /></Button>
-                <Button size="icon" variant="ghost" aria-label="Move down" onClick={() => reorder(i, i + 1)}><ArrowDown className="h-4 w-4" /></Button>
-                <Button size="icon" variant="ghost" aria-label={c.is_visible ? "Hide" : "Show"} onClick={() => toggle(c)}>
-                  {c.is_visible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+              <div className="mt-3 flex flex-wrap gap-2 pl-0 sm:pl-12">
+                <Button asChild size="sm">
+                  <Link to="/admin/category/$id" params={{ id: c.id }}>Manage products</Link>
                 </Button>
-                <Button asChild size="sm" variant="outline" className="mr-1">
-                  <Link to="/admin/category/$id" params={{ id: c.id }}>Products</Link>
+                <Button size="sm" variant="outline" onClick={() => open(c)}><Pencil className="h-4 w-4" /> Edit</Button>
+                <Button size="sm" variant="outline" onClick={() => toggle(c)}>
+                  {c.is_visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />} {c.is_visible ? "Hide" : "Show"}
                 </Button>
-                <Button size="icon" variant="ghost" aria-label="Edit" onClick={() => open(c)}><Pencil className="h-4 w-4" /></Button>
-                <Button size="icon" variant="ghost" aria-label="Delete" onClick={() => del(c)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                <Button size="sm" variant="ghost" disabled={i === 0} onClick={() => reorder(i, i - 1)}><ArrowUp className="h-4 w-4" /> Move up</Button>
+                <Button size="sm" variant="ghost" disabled={i === list.length - 1} onClick={() => reorder(i, i + 1)}><ArrowDown className="h-4 w-4" /> Move down</Button>
+                <Button size="sm" variant="ghost" className="text-destructive" onClick={() => del(c)}><Trash2 className="h-4 w-4" /> Delete</Button>
               </div>
             </div>
-            {editing === c.id && <div className="px-3 pb-3">{form}</div>}
+            {editing === c.id && <div className="px-4 pb-4">{form}</div>}
           </li>
         ))}
       </ul>
