@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ProductCard } from "@/components/site/ProductCard";
 import { useI18n } from "@/lib/i18n";
 import { FIXED_PRICE_AED, formatAED } from "@/lib/pricing";
-import { productsQuery, settingsQuery } from "@/lib/store";
+import { categoriesQuery, categoryPosition, inCategory, productsQuery, settingsQuery } from "@/lib/store";
 
 export const Route = createFileRoute("/shop")({
   head: () => ({
@@ -28,22 +28,31 @@ function Shop() {
   const { data: products = [], isLoading } = useQuery(productsQuery);
   const { data: s } = useQuery(settingsQuery);
   const price = Number(s?.unit_price ?? FIXED_PRICE_AED);
-  const [cat, setCat] = useState("All");
-  const cats = ["All", ...["Mirror", "Gradient", "Photochromic", "Polarized", "Clear"].filter((c) =>
-    products.some((p) => p.name_en?.toLowerCase().includes(c.toLowerCase())),
-  )];
-  const shown = cat === "All" ? products : products.filter((p) => p.name_en?.toLowerCase().includes(cat.toLowerCase()));
+  const { data: categories = [] } = useQuery(categoriesQuery);
+  const [cat, setCat] = useState("all");
+  const filters = [
+    { id: "all", label: "All Products" },
+    ...categories.filter((c) => c.slug !== "all-products").map((c) => ({ id: c.id, label: c.name_en })),
+  ];
+  const shown = (cat === "all" ? [...products] : products.filter((p) => inCategory(p, cat)))
+    .sort((a, b) => cat === "all" ? a.sort_order - b.sort_order : categoryPosition(a, cat) - categoryPosition(b, cat));
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 md:px-8">
       <h1 className="text-5xl uppercase md:text-7xl">{t("all_eyewear")}</h1>
       <p className="mt-3 text-muted-foreground">
         {formatAED(price, lang)} {t("per_pair")} · {products.length}
       </p>
-      {cats.length > 1 && (
-        <div className="mt-8 flex flex-wrap gap-2">
-          {cats.map((c) => (
-            <button key={c} onClick={() => setCat(c)} className={`eyebrow border px-4 py-2 ${cat === c ? "border-foreground bg-foreground text-background" : "border-border"}`}>
-              {c}
+      {filters.length > 1 && (
+        <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Product categories">
+          {filters.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              aria-pressed={cat === c.id}
+              onClick={() => setCat(c.id)}
+              className={`eyebrow border px-4 py-2 ${cat === c.id ? "border-foreground bg-foreground text-background" : "border-border"}`}
+            >
+              {c.label}
             </button>
           ))}
         </div>

@@ -146,8 +146,8 @@ function Home() {
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Product categories">
             {[
-              { id: "all", label: "All", n: products.length },
-              ...cats.map((c) => ({
+              { id: "all", label: "All Products", n: products.length },
+              ...cats.filter((c) => c.slug !== "all-products").map((c) => ({
                 id: c.id,
                 label: pick(c.name_en, c.name_ar),
                 n: products.filter((p) => inCategory(p, c.id)).length,
