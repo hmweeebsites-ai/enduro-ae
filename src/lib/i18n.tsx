@@ -68,6 +68,12 @@ const dict = {
   online_payment: ["Online Payment", "الدفع الإلكتروني"],
   online_payment_notice: ["Payment details will be sent to you via WhatsApp after your order is confirmed. Please ensure your phone number is correct.", "Payment details will be sent to you via WhatsApp after your order is confirmed. Please ensure your phone number is correct."],
   online_payment_notice_ar: ["سيتم إرسال تفاصيل الدفع إليك عبر واتساب بعد تأكيد طلبك. يرجى التأكد من صحة رقم هاتفك.", "سيتم إرسال تفاصيل الدفع إليك عبر واتساب بعد تأكيد طلبك. يرجى التأكد من صحة رقم هاتفك."],
+  ziina_notice: [
+    "After placing your order you will be taken to Ziina's secure page to pay by card. Your order is confirmed once the payment is received.",
+    "بعد تأكيد الطلب سيتم تحويلك إلى صفحة زينة الآمنة للدفع بالبطاقة. يتم تأكيد طلبك بعد استلام الدفعة.",
+  ],
+  pay_failed: ["The payment did not go through. You can safely try again.", "لم تتم عملية الدفع. يمكنك المحاولة مرة أخرى بأمان."],
+  pay_start: ["Your order is saved. Complete the payment to confirm it.", "تم حفظ طلبك. أكمل الدفع لتأكيده."],
   no_payment: [
     "No payment method is available right now. Please contact us on WhatsApp.",
     "لا توجد طريقة دفع متاحة حالياً. تواصل معنا عبر واتساب.",

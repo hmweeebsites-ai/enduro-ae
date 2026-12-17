@@ -25,4 +25,4 @@ export const PAY_STATUS_EN: Record<string, string> = {
   cancelled: "Cancelled",
   refunded: "Refunded",
 };
-export const PAY_METHOD_EN: Record<string, string> = { cod: "Cash on Delivery", online: "Online Payment", ziina: "Ziina" };
+export const PAY_METHOD_EN: Record<string, string> = { cod: "Cash on Delivery", online: "Online Payment", ziina: "Online Payment (Ziina)" };

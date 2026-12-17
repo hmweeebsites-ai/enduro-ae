@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/cart";
 import { EMIRATE_AR, useI18n } from "@/lib/i18n";
-import { getPaymentAvailability, placeOrder } from "@/lib/orders.functions";
+import { getPaymentAvailability, placeOrder, startZiinaPayment } from "@/lib/orders.functions";
 import type { CheckoutPaymentMethod } from "@/lib/checkout-payment";
 import { calcTotals, deliveryFeeFor, FIXED_PRICE_AED, formatAED, productPrice } from "@/lib/pricing";
 import { countryByIso, isValidNational, toInternational } from "@/lib/phone";
@@ -47,6 +47,7 @@ function Checkout() {
   const qc = useQueryClient();
   const nav = useNavigate();
   const place = useServerFn(placeOrder);
+  const pay = useServerFn(startZiinaPayment);
   const [f, setF] = useState<F>({
     customer_name: "",
     phone: "",
@@ -65,7 +66,7 @@ function Checkout() {
   const fees = (s?.delivery_fees ?? {}) as Record<string, number>;
   const emirates = Object.keys(fees);
   const { data: payAvail } = useQuery({ queryKey: ["payment-availability"], queryFn: () => getPaymentAvailability() });
-  const methods = [payAvail?.cod && "cod", payAvail?.online && "online"].filter(Boolean) as CheckoutPaymentMethod[];
+  const methods = [payAvail?.cod && "cod", payAvail?.ziina && "ziina", payAvail?.online && "online"].filter(Boolean) as CheckoutPaymentMethod[];
   useEffect(() => {
     if (!method && methods[0]) setMethod(methods[0]);
   }, [methods, method]);
@@ -125,6 +126,18 @@ function Checkout() {
       clear();
       void qc.invalidateQueries({ queryKey: ["products"] });
       void qc.invalidateQueries({ queryKey: ["product"] });
+      if (method === "ziina") {
+        // The order is already saved. If Ziina cannot open, the order page offers a safe retry.
+        try {
+          const payment = await pay({
+            data: { orderNumber: r.orderNumber, token: r.token, origin: window.location.origin },
+          });
+          window.location.href = payment.url;
+          return;
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : "Could not open payment");
+        }
+      }
       nav({ to: "/order/$number", params: { number: r.orderNumber }, search: { t: r.token } });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error");
@@ -222,6 +235,11 @@ function Checkout() {
               <span className="font-semibold">{m === "cod" ? t("cod") : t("online_payment")}</span>
             </label>
           ))}
+          {method === "ziina" && (
+            <p role="status" className="text-sm leading-relaxed text-muted-foreground">
+              {t("ziina_notice")}
+            </p>
+          )}
           {method === "online" && (
             <div role="status" className="text-sm leading-relaxed text-muted-foreground">
               <p dir="ltr">{pick(t("online_payment_notice"), "")}</p>

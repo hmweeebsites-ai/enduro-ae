@@ -23,6 +23,22 @@ export function nextPaymentStatus(
   return "pending";
 }
 
+const ZIINA_API = "https://api-v2.ziina.com/api";
+
+/** True only when Ziina accepts the key. A rejected key must never reach checkout. */
+export async function ziinaKeyWorks(key: string): Promise<boolean> {
+  try {
+    // An unknown intent id answers 404 for a valid key and 401 for a rejected one.
+    const res = await fetch(`${ZIINA_API}/payment_intent/00000000-0000-4000-8000-000000000000`, {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(5000),
+    });
+    return res.status !== 401 && res.status !== 403 && res.status < 500;
+  } catch {
+    return false;
+  }
+}
+
 export async function fetchZiinaPaymentIntent(
   intentId: string,
   key: string,
@@ -51,14 +67,30 @@ export async function applyZiinaStatus(
     .select("id, total, payment_status")
     .eq("payment_reference", intentId)
     .maybeSingle();
-  if (!order) return "unknown";
+  // Not one of this store's orders (e.g. a payment link sent from the Ziina app).
+  if (!order) return "unmatched";
   const next = nextPaymentStatus(order.payment_status, payment, Number(order.total));
-  if (next !== order.payment_status) {
-    await supabaseAdmin
-      .from("orders")
-      .update({ payment_status: next, updated_at: new Date().toISOString() })
-      .eq("id", order.id)
-      .neq("payment_status", "paid");
+  const now = new Date().toISOString();
+  const becamePaid = next === "paid" && order.payment_status !== "paid";
+  // Repeated webhooks rewrite the same values, so processing one twice changes nothing.
+  const changed = next !== order.payment_status;
+  let write = supabaseAdmin
+    .from("orders")
+    .update({
+      payment_provider_status: payment.status,
+      ...(changed ? { payment_status: next, updated_at: now } : {}),
+      ...(becamePaid && typeof payment.amount === "number"
+        ? { payment_amount: payment.amount / 100, paid_at: now }
+        : {}),
+    })
+    .eq("id", order.id)
+    .eq("payment_reference", intentId);
+  // A paid order can never be moved back by a late or out-of-order update.
+  if (changed) write = write.neq("payment_status", "paid");
+  const { error } = await write;
+  if (error) {
+    console.error("Ziina status could not be saved", error.message);
+    return "unknown";
   }
   return next;
 }

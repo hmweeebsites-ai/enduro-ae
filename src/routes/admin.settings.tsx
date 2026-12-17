@@ -143,9 +143,10 @@ function SettingsPage() {
           Ziina online payment
         </label>
         <p className="text-xs text-muted-foreground">
-          Ziina stays hidden from customers until the real Ziina account is activated and its API
-          key and webhook secret are connected — even if this switch is on. Orders are marked paid
-          only after Ziina confirms the payment. Test mode is on until explicitly changed.
+          When this is on and Ziina accepts the saved API key, "Online Payment" at checkout sends
+          customers to Ziina's secure card page. If Ziina rejects the key, checkout falls back to
+          arranging payment over WhatsApp. Orders are marked paid only after Ziina confirms the
+          payment. Payments are live (real money).
         </p>
         <div>
           <Button

@@ -28,6 +28,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description_ar?: string
@@ -66,6 +67,7 @@ export type Database = {
           is_published: boolean
           rating: number | null
         }
+        ComputedFields: never
         Insert: {
           body_ar?: string
           body_en?: string
@@ -97,6 +99,7 @@ export type Database = {
           unit_price: number
           variant_name: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           image_url?: string | null
@@ -153,9 +156,12 @@ export type Database = {
           is_seen: boolean
           lang: string
           order_number: string
+          paid_at: string | null
+          payment_amount: number | null
           payment_attempt_id: string | null
           payment_attempt_started_at: string | null
           payment_method: string
+          payment_provider_status: string | null
           payment_reference: string | null
           payment_status: string
           phone: string
@@ -165,6 +171,7 @@ export type Database = {
           total: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_token?: string
           address: string
@@ -183,9 +190,12 @@ export type Database = {
           is_seen?: boolean
           lang?: string
           order_number?: string
+          paid_at?: string | null
+          payment_amount?: number | null
           payment_attempt_id?: string | null
           payment_attempt_started_at?: string | null
           payment_method: string
+          payment_provider_status?: string | null
           payment_reference?: string | null
           payment_status?: string
           phone: string
@@ -213,9 +223,12 @@ export type Database = {
           is_seen?: boolean
           lang?: string
           order_number?: string
+          paid_at?: string | null
+          payment_amount?: number | null
           payment_attempt_id?: string | null
           payment_attempt_started_at?: string | null
           payment_method?: string
+          payment_provider_status?: string | null
           payment_reference?: string | null
           payment_status?: string
           phone?: string
@@ -233,6 +246,7 @@ export type Database = {
           product_id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           product_id: string
@@ -268,6 +282,7 @@ export type Database = {
           sort_order: number
           url: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           kind?: string
@@ -301,6 +316,7 @@ export type Database = {
           product_id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           in_stock?: boolean
@@ -345,6 +361,7 @@ export type Database = {
           stock_quantity: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description_ar?: string
@@ -388,26 +405,27 @@ export type Database = {
           cod_enabled: boolean
           contact_email: string
           contact_phone: string
-          delivery_fees: Json
+          delivery_fees: NonNullable<Json>
           id: number
           instagram_url: string
-          pages: Json
+          pages: NonNullable<Json>
           store_name: string
           unit_price: number
           updated_at: string
           whatsapp_number: string
           ziina_enabled: boolean
         }
+        ComputedFields: never
         Insert: {
           announcement_ar?: string
           announcement_en?: string
           cod_enabled?: boolean
           contact_email?: string
           contact_phone?: string
-          delivery_fees?: Json
+          delivery_fees?: NonNullable<Json>
           id?: number
           instagram_url?: string
-          pages?: Json
+          pages?: NonNullable<Json>
           store_name?: string
           unit_price?: number
           updated_at?: string
@@ -420,10 +438,10 @@ export type Database = {
           cod_enabled?: boolean
           contact_email?: string
           contact_phone?: string
-          delivery_fees?: Json
+          delivery_fees?: NonNullable<Json>
           id?: number
           instagram_url?: string
-          pages?: Json
+          pages?: NonNullable<Json>
           store_name?: string
           unit_price?: number
           updated_at?: string
@@ -438,6 +456,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -455,7 +474,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_exists: { Args: never; Returns: boolean }
+      admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
       claim_ziina_payment: {
         Args: { p_order_id: string }
         Returns: {

@@ -132,9 +132,15 @@ function OrderDetail() {
               </span>
             )}
             {o.payment_method === "ziina" && (
-              <span className="text-xs text-muted-foreground">
-                Set automatically from verified Ziina confirmation. Ref:{" "}
-                {o.payment_reference ?? "—"}
+              <span className="grid gap-1 text-xs text-muted-foreground">
+                <span>Set automatically, only after Ziina confirms the payment.</span>
+                <span>Ziina payment ID: {o.payment_reference ?? "— (customer has not opened the payment page)"}</span>
+                <span>Ziina status: {o.payment_provider_status ?? "—"}</span>
+                <span>
+                  Amount confirmed by Ziina:{" "}
+                  {o.payment_amount != null ? formatAED(Number(o.payment_amount)) : "—"}
+                  {o.paid_at ? ` on ${new Date(o.paid_at).toLocaleString()}` : ""}
+                </span>
               </span>
             )}
           </label>

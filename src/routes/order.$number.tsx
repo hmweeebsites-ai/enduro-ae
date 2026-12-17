@@ -39,13 +39,22 @@ function Confirmation() {
     queryKey: ["order", number, token],
     queryFn: () => get({ data: { orderNumber: number, token } }),
     enabled: !!token,
+    // Keep checking while Ziina is still confirming; the status comes only from the server.
+    refetchInterval: (query) => {
+      const d = query.state.data;
+      return d?.payment_method === "ziina" && d.payment_status === "pending" && d.status !== "cancelled"
+        ? 5000
+        : false;
+    },
   });
   const o = q.data;
   useEffect(() => {
     if (o?.payment_method === "ziina" && o.payment_status === "pending")
-      refresh({ data: { orderNumber: number, token } }).then(() => q.refetch());
+      refresh({ data: { orderNumber: number, token } })
+        .then((r) => (r.status !== "pending" ? q.refetch() : undefined))
+        .catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [o?.payment_status]);
+  }, [o?.payment_status, q.dataUpdatedAt]);
 
   if (q.isLoading) return <div className="mx-auto my-20 h-96 max-w-2xl animate-pulse bg-muted" />;
   if (!o)
@@ -87,9 +96,13 @@ function Confirmation() {
           <p lang="ar" dir="rtl" className="mt-2">{t("online_payment_notice_ar")}</p>
         </div>
       )}
-      {o.payment_method === "ziina" && o.payment_status !== "paid" && (
+      {o.payment_method === "ziina" && o.payment_status !== "paid" && o.payment_status !== "refunded" && o.status !== "cancelled" && (
         <div className="mt-4 bg-secondary p-4 text-sm">
-          {o.payment_status === "pending" && <p>{t("pay_pending")}</p>}
+          <p>
+            {o.payment_status === "failed" || o.payment_status === "cancelled"
+              ? t("pay_failed")
+              : t("pay_start")}
+          </p>
           <Button
             className="mt-3 rounded-none uppercase tracking-widest"
             disabled={payBusy}

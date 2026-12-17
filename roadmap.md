@@ -14,7 +14,7 @@
 - [x] Admin dashboard (overview, orders, products, reviews, settings) with live new-order alerts
 - [x] Admin product gallery: upload/assign/replace/remove/reorder photos + videos
 - [x] Fixed price AED 130 everywhere
-- [ ] Ziina test mode integrated with signed webhook and duplicate safeguards; API creation/resume verified (blocked: Ziina bot check requires a manual hosted-card completion before live mode)
+- [ ] Ziina live checkout: code fixed and verified up to Ziina; blocked on a valid Ziina API key (current one is rejected), then webhook registration and one real payment
 - [ ] No videos found in uploads yet (blocked: user upload)
 - [x] Dynamic admin-managed categories (nav, homepage, category pages)
 - [x] English only (Arabic removed per owner)

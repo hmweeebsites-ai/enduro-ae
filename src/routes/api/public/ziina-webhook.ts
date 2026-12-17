@@ -30,6 +30,7 @@ export const Route = createFileRoute("/api/public/ziina-webhook")({
         if (parsed.data.event !== "payment_intent.status.updated")
           return Response.json({ ok: true, ignored: true });
         const status = await applyZiinaStatus(parsed.data.data.id, key);
+        if (status === "unmatched") return Response.json({ ok: true, ignored: true });
         if (status === "unknown")
           return Response.json({ error: "Payment could not be verified" }, { status: 503 });
         return Response.json({ ok: true });

@@ -37,7 +37,13 @@ async function admin() {
 export const getPaymentAvailability = createServerFn({ method: "GET" }).handler(async () => {
   const db = await admin();
   const { data: s } = await db.from("store_settings").select("cod_enabled, ziina_enabled").eq("id", 1).single();
-  return checkoutPaymentAvailability(Boolean(s?.cod_enabled));
+  const key = process.env["ZIINA_API_KEY"];
+  let ziinaReady = false;
+  if (s?.ziina_enabled && key && process.env["ZIINA_WEBHOOK_SECRET"]) {
+    const { ziinaKeyWorks } = await import("./ziina.server");
+    ziinaReady = await ziinaKeyWorks(key);
+  }
+  return checkoutPaymentAvailability(Boolean(s?.cod_enabled), ziinaReady);
 });
 
 export const placeOrder = createServerFn({ method: "POST" })
@@ -51,6 +57,11 @@ export const placeOrder = createServerFn({ method: "POST" })
     if (!(data.emirate in fees)) throw new Error("We don't deliver to this emirate");
     if (data.payment_method === "cod" && !s.cod_enabled)
       throw new Error("Cash on delivery is not available");
+    if (
+      data.payment_method === "ziina" &&
+      !(s.ziina_enabled && process.env["ZIINA_API_KEY"] && process.env["ZIINA_WEBHOOK_SECRET"])
+    )
+      throw new Error("Online card payment is not available right now");
 
     // A retry returns the original order even if its reservation consumed the
     // last available units; do not run the storefront stock precheck again.
@@ -226,26 +237,37 @@ export const startZiinaPayment = createServerFn({ method: "POST" })
       throw new Error("Order cannot be paid");
     if (order.payment_status === "paid") throw new Error("Order is already paid");
 
-    const { data: claimRows, error: claimError } = await db.rpc("claim_ziina_payment", {
-      p_order_id: order.id,
-    });
-    const claim = claimRows?.[0];
-    if (claimError || !claim) throw new Error("Could not prepare payment");
-    if (claim.current_status === "paid") throw new Error("Order is already paid");
+    const claimPayment = async () => {
+      const { data: claimRows, error: claimError } = await db.rpc("claim_ziina_payment", {
+        p_order_id: order.id,
+      });
+      const row = claimRows?.[0];
+      if (claimError || !row) throw new Error("Could not prepare payment");
+      if (row.current_status === "paid") throw new Error("Order is already paid");
+      return row;
+    };
+    let claim = await claimPayment();
 
     const ziina = await import("./ziina.server");
+    // Returns the existing hosted page, or null when that attempt ended and a new one is needed.
     const hostedUrl = async (intentId: string) => {
       const payment = await ziina.fetchZiinaPaymentIntent(intentId, key);
-      if (!payment) throw new Error("Could not verify the Ziina payment page");
+      if (!payment) throw new Error("Could not reach Ziina. Please try again in a moment.");
       const status = await ziina.applyZiinaStatus(intentId, key, payment);
       if (status === "paid") throw new Error("Order is already paid");
-      if (status === "failed" || status === "cancelled")
-        throw new Error("The previous payment did not complete. Please try again.");
+      if (status === "failed" || status === "cancelled") return null;
+      if (status === "unknown") throw new Error("Could not prepare payment. Please try again.");
       if (!payment.redirect_url) throw new Error("Ziina did not return a payment page");
       return payment.redirect_url;
     };
 
-    if (claim.intent_id) return { url: await hostedUrl(claim.intent_id) };
+    if (claim.intent_id) {
+      const url = await hostedUrl(claim.intent_id);
+      if (url) return { url };
+      // The earlier attempt failed, was cancelled or expired: start one fresh attempt.
+      claim = await claimPayment();
+      if (claim.intent_id) throw new Error("Could not prepare payment. Please try again.");
+    }
 
     // A simultaneous request may be creating the hosted page. Wait briefly for
     // its reference instead of creating a second payment for the same order.
@@ -261,7 +283,8 @@ export const startZiinaPayment = createServerFn({ method: "POST" })
           .single();
         resolvedIntentId = current?.payment_reference ?? null;
       }
-      if (resolvedIntentId !== null) return { url: await hostedUrl(resolvedIntentId) };
+      const pendingUrl = resolvedIntentId !== null ? await hostedUrl(resolvedIntentId) : null;
+      if (pendingUrl) return { url: pendingUrl };
       throw new Error("Your payment page is being prepared. Please try again.");
     }
 
@@ -270,7 +293,7 @@ export const startZiinaPayment = createServerFn({ method: "POST" })
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        amount: Math.round(Number(order.total) * 100),
+        amount: Math.round(Number(order.total) * 100), // exact order total in fils
         currency_code: "AED",
         message: `ENDURO.AE ${data.orderNumber}`,
         success_url: back,
@@ -279,13 +302,15 @@ export const startZiinaPayment = createServerFn({ method: "POST" })
         test: false, // live only: test-mode payments move no real money
         allow_tips: false,
       }),
-    });
-    const payment = (await res.json().catch(() => null)) as {
+      signal: AbortSignal.timeout(15000),
+    }).catch(() => null);
+    const payment = (res ? await res.json().catch(() => null) : null) as {
       id?: string;
       redirect_url?: string;
+      status?: string;
     } | null;
-    if (!res.ok || !payment?.id || !payment.redirect_url) {
-      console.error(`Ziina payment_intent failed [${res.status}]`);
+    if (!res?.ok || !payment?.id || !payment.redirect_url) {
+      console.error(`Ziina payment_intent failed [${res?.status ?? "network"}]`);
       // Release the claim so the customer can retry immediately.
       await db
         .from("orders")
@@ -294,14 +319,18 @@ export const startZiinaPayment = createServerFn({ method: "POST" })
         .eq("payment_attempt_id", claim.attempt_id)
         .is("payment_reference", null);
       throw new Error(
-        res.status === 401 || res.status === 403
-          ? "Online payment is temporarily unavailable. Please choose Cash on Delivery or try later."
+        res?.status === 401 || res?.status === 403
+          ? "Online payment is temporarily unavailable. Your order is saved — please try again later or contact us."
           : "Ziina could not create a payment page. Please try again.",
       );
     }
     const { data: saved, error: saveError } = await db
       .from("orders")
-      .update({ payment_reference: payment.id, payment_status: "pending" })
+      .update({
+        payment_reference: payment.id,
+        payment_status: "pending",
+        payment_provider_status: payment.status ?? null,
+      })
       .eq("id", order.id)
       .eq("payment_attempt_id", claim.attempt_id)
       .is("payment_reference", null)
