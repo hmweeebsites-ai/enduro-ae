@@ -267,12 +267,21 @@ function EditProduct() {
     if (!file || !replacing) return;
     setBusy(true);
     try {
+      const oldUrl = media.find((x) => x.id === replacing)?.url;
       const m = await uploadMedia(file, p?.is_published ?? false);
       const { error } = await supabase
         .from("product_images")
         .update({ url: m.url, kind: m.kind })
         .eq("id", replacing);
       if (error) throw error;
+      // Delete the replaced file so its old link stops working, unless another photo still uses it.
+      if (oldUrl) {
+        const { count } = await supabase
+          .from("product_images")
+          .select("id", { count: "exact", head: true })
+          .eq("url", oldUrl);
+        if (count === 0) await deleteStoredMedia([oldUrl]);
+      }
       toast.success("Replaced");
       done();
     } catch (e) {
