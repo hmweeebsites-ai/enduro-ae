@@ -164,9 +164,11 @@ export type Database = {
           payment_provider_status: string | null
           payment_reference: string | null
           payment_status: string
+          payment_status_updated_at: string | null
           phone: string
           phone_normalized: string
           status: string
+          status_updated_at: string | null
           subtotal: number
           total: number
           updated_at: string
@@ -198,9 +200,11 @@ export type Database = {
           payment_provider_status?: string | null
           payment_reference?: string | null
           payment_status?: string
+          payment_status_updated_at?: string | null
           phone: string
           phone_normalized: string
           status?: string
+          status_updated_at?: string | null
           subtotal: number
           total: number
           updated_at?: string
@@ -231,9 +235,11 @@ export type Database = {
           payment_provider_status?: string | null
           payment_reference?: string | null
           payment_status?: string
+          payment_status_updated_at?: string | null
           phone?: string
           phone_normalized?: string
           status?: string
+          status_updated_at?: string | null
           subtotal?: number
           total?: number
           updated_at?: string

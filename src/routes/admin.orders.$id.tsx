@@ -5,7 +5,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { PAY_METHOD_EN, PAY_STATUSES, PAY_STATUS_EN, STATUSES, STATUS_EN } from "@/components/admin/labels";
+import { PAY_METHOD_EN } from "@/components/admin/labels";
+import {
+  OrderStatusBadge,
+  OrderStatusSelect,
+  PaymentStatusBadge,
+  PaymentStatusSelect,
+} from "@/components/admin/OrderStatusControls";
 import { formatAED } from "@/lib/pricing";
 import { settingsQuery, waLink } from "@/lib/store";
 
@@ -51,6 +57,13 @@ function OrderDetail() {
       qc.invalidateQueries({ queryKey: ["product"] });
     }
   };
+  const saved = () => {
+    refetch();
+    qc.invalidateQueries({ queryKey: ["admin"] });
+    qc.invalidateQueries({ queryKey: ["products"] });
+    qc.invalidateQueries({ queryKey: ["product"] });
+  };
+  const when = (d: string | null) => (d ? new Date(d).toLocaleString() : "not changed yet");
   const msg = `Hello ${o.customer_name}, this is ENDURO.AE about your order ${o.order_number} (AED ${o.total}).`;
   return (
     <div className="max-w-4xl">
@@ -76,6 +89,10 @@ function OrderDetail() {
         </div>
       </div>
       <p className="text-sm text-muted-foreground">{new Date(o.created_at).toLocaleString()}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <OrderStatusBadge status={o.status} />
+        <PaymentStatusBadge paymentStatus={o.payment_status} />
+      </div>
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <section className="border border-border bg-card p-5 text-sm">
           <h2 className="mb-3 font-sans text-xs font-bold uppercase tracking-widest">Customer</h2>
@@ -93,37 +110,22 @@ function OrderDetail() {
         <section className="grid gap-4 border border-border bg-card p-5 text-sm">
           <label className="grid gap-1">
             <span className="text-xs font-bold uppercase tracking-widest">Order status</span>
-            <select
-              value={o.status}
-              onChange={(e) => upd({ status: e.target.value })}
-              className="h-10 border border-input bg-background px-3"
-            >
-              {STATUSES.map((x) => (
-                <option key={x} value={x}>
-                  {STATUS_EN[x]}
-                </option>
-              ))}
-            </select>
+<OrderStatusSelect order={o} onSaved={saved} />
+            <span className="text-xs text-muted-foreground">
+              Last updated: {when(o.status_updated_at)}
+            </span>
           </label>
           <label className="grid gap-1">
             <span className="text-xs font-bold uppercase tracking-widest">Payment method</span>
             <span className="text-base font-semibold">{PAY_METHOD_EN[o.payment_method] ?? o.payment_method}</span>
             <span className="mt-2 text-xs font-bold uppercase tracking-widest">Payment status</span>
-            <select
-              value={o.payment_status === "unpaid" ? "pending" : o.payment_status}
-              disabled={o.payment_method === "ziina"}
-              onChange={(e) => upd({ payment_status: e.target.value })}
-              className="h-10 border border-input bg-background px-3"
-            >
-              {PAY_STATUSES.map((x) => (
-                <option key={x} value={x}>
-                  {PAY_STATUS_EN[x]}
-                </option>
-              ))}
-            </select>
+<PaymentStatusSelect order={o} onSaved={saved} />
+            <span className="text-xs text-muted-foreground">
+              Last updated: {when(o.payment_status_updated_at)}
+            </span>
             {o.payment_method === "cod" && (
               <span className="text-xs text-muted-foreground">
-                Keep as Pending until the cash is collected, then set to Paid.
+                Keep as Unpaid until the cash is collected, then set to Paid.
               </span>
             )}
             {o.payment_method === "online" && (
