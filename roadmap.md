@@ -25,3 +25,5 @@
 - [x] Set delivery to AED 25 for all seven emirates across checkout, totals, and delivery information
 - [x] Organize the existing catalog into Sunglasses, GoPro & Accessories, Masks, and All Products; make shop filters use admin categories
 - [x] Simplify admin category management with guided labels, dropdown product assignment, and drag/arrow ordering
+
+- [x] Simplify Orders to four order states and Paid/Unpaid controls, badges, filters and latest update times; verify independent saves and refresh on desktop/mobile with a temporary test order

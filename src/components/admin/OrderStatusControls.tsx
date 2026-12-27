@@ -91,14 +91,10 @@ export function OrderStatusSelect({ order, onSaved }: { order: OrderRef; onSaved
 
 export function PaymentStatusSelect({ order, onSaved }: { order: OrderRef; onSaved: () => void }) {
   const current = payGroup(order.payment_status);
-  // Ziina card payments are set only by Ziina's verified confirmation, never by hand.
-  const locked = order.payment_method === "ziina";
   return (
     <select
       aria-label={`Payment status for ${order.order_number}`}
       value={current}
-      disabled={locked}
-      title={locked ? "Set automatically after Ziina confirms the payment" : undefined}
       className={selectClass}
       onChange={async (e) => {
         const next = PAY_GROUPS.find((g) => g.key === e.target.value);

@@ -135,7 +135,7 @@ function OrderDetail() {
             )}
             {o.payment_method === "ziina" && (
               <span className="grid gap-1 text-xs text-muted-foreground">
-                <span>Set automatically, only after Ziina confirms the payment.</span>
+                <span>Ziina updates this after verified payment. Only change it manually if you have confirmed the money was received.</span>
                 <span>Ziina payment ID: {o.payment_reference ?? "— (customer has not opened the payment page)"}</span>
                 <span>Ziina status: {o.payment_provider_status ?? "—"}</span>
                 <span>
