@@ -127,6 +127,13 @@
       "when": 1798339422764,
       "tag": "0017_order_status_update_times",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798394015276,
+      "tag": "0018_hidden_content_access",
+      "breakpoints": true
     }
   ]
 }

@@ -12,41 +12,44 @@ import { supabase } from "@/integrations/supabase/client";
 import { adminCategoriesQuery, type Category } from "@/lib/store";
 import { slugify, uniqueSlug } from "@/lib/slug";
 
+import { AdminMedia } from "@/components/admin/AdminMedia";
+import { isPrivateMediaUrl, mediaPath, privateMediaUrl } from "@/lib/media-links";
 export const Route = createFileRoute("/admin/categories")({ component: Categories });
 
 const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
 const blank = { name_en: "", name_ar: "", description_en: "", description_ar: "", slug: "", is_visible: true, image_url: null as string | null };
 
-const HIDDEN_LINK_TTL = 60 * 60 * 24;
-const pathOf = (url: string | null) => {
-  const m = url?.match(/\/product-media\/([^?]+)/)?.[1];
-  return m ? decodeURIComponent(m) : null;
-};
+const pathOf = mediaPath;
 /** Deletes the stored file so any previously issued link stops working. */
 async function removeImage(url: string | null) {
   const path = pathOf(url);
   if (path) await supabase.storage.from("product-media").remove([path]);
 }
-/** Moves the image to a fresh random path so old links die, then signs it for the new visibility. */
+async function shareableLink(path: string) {
+  const { data, error } = await supabase.storage.from("product-media").createSignedUrl(path, TEN_YEARS);
+  if (error || !data) throw error ?? new Error("Could not refresh image link");
+  return data.signedUrl;
+}
+/**
+ * Moves the image to a fresh random path so old links die. A visible category gets a shareable
+ * link; a hidden one only a private reference that needs an admin session to open.
+ */
 async function rotateImage(url: string, visible: boolean) {
   const from = pathOf(url);
   if (!from) return url;
   const to = `categories/${crypto.randomUUID()}.${from.split(".").pop() || "jpg"}`;
   const { error } = await supabase.storage.from("product-media").move(from, to);
   if (error) throw error;
-  const { data, error: e2 } = await supabase.storage.from("product-media").createSignedUrl(to, visible ? TEN_YEARS : HIDDEN_LINK_TTL);
-  if (e2 || !data) throw e2 ?? new Error("Could not refresh image link");
-  return data.signedUrl;
+  return visible ? shareableLink(to) : privateMediaUrl(to);
 }
 
+/** Uploads stay private until the category is saved as visible. */
 async function uploadImage(file: File) {
   const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
   const path = `categories/${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage.from("product-media").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
   if (error) throw error;
-  const { data, error: e2 } = await supabase.storage.from("product-media").createSignedUrl(path, TEN_YEARS);
-  if (e2 || !data) throw e2 ?? new Error("Upload failed");
-  return data.signedUrl;
+  return privateMediaUrl(path);
 }
 
 function Categories() {
@@ -77,7 +80,9 @@ function Categories() {
     try {
       if (image_url && prev && image_url === prev.image_url && prev.is_visible !== f.is_visible)
         image_url = await rotateImage(image_url, f.is_visible);
-      else if (image_url && image_url !== prev?.image_url && !f.is_visible)
+      else if (image_url && isPrivateMediaUrl(image_url) && f.is_visible)
+        image_url = await shareableLink(pathOf(image_url) ?? "");
+      else if (image_url && !isPrivateMediaUrl(image_url) && !f.is_visible)
         image_url = await rotateImage(image_url, false);
     } catch (e) {
       setBusy(false);
@@ -169,7 +174,7 @@ function Categories() {
         <p className="mt-1 text-xs text-muted-foreground">This appears on the category tile and page.</p>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <div className="flex h-24 w-32 items-center justify-center overflow-hidden border border-border bg-muted">
-            {f.image_url ? <img src={f.image_url} alt="Category preview" className="h-full w-full object-cover" /> : <ImagePlus className="h-6 w-6 opacity-40" />}
+            {f.image_url ? <AdminMedia url={f.image_url} alt="Category preview" className="h-full w-full object-cover" /> : <ImagePlus className="h-6 w-6 opacity-40" />}
           </div>
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => pickImage(e.target.files?.[0])} />
           <Button variant="outline" type="button" disabled={busy} onClick={() => fileRef.current?.click()}>
@@ -250,7 +255,7 @@ function Categories() {
                 <GripVertical className="h-5 w-5 shrink-0 cursor-grab opacity-50" aria-label="Drag to reorder" />
                 <span className="w-6 shrink-0 text-center text-xs text-muted-foreground">{i + 1}</span>
                 <div className="h-12 w-16 shrink-0 overflow-hidden bg-muted">
-                  {c.image_url && <img src={c.image_url} alt="" className="h-full w-full object-cover" />}
+                  {c.image_url && <AdminMedia url={c.image_url} className="h-full w-full object-cover" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{c.name_en}</p>

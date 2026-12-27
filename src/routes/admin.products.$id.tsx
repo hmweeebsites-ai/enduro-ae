@@ -12,6 +12,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { adminCategoriesQuery, type Product } from "@/lib/store";
 import { slugify, uniqueSlug } from "@/lib/slug";
 
+import { AdminMedia } from "@/components/admin/AdminMedia";
+import { mediaPath, privateMediaUrl } from "@/lib/media-links";
 export const Route = createFileRoute("/admin/products/$id")({
   validateSearch: (s: Record<string, unknown>): { category?: string } =>
     typeof s["category"] === "string" ? { category: s["category"] } : {},
@@ -19,7 +21,6 @@ export const Route = createFileRoute("/admin/products/$id")({
 });
 
 const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
-const HIDDEN_LINK_TTL = 60 * 60 * 24;
 /** Deletes the stored file so its previously issued signed link stops working. */
 async function deleteStoredMedia(urls: string[]) {
   const paths = urls
@@ -35,11 +36,50 @@ async function uploadMedia(file: File, published: boolean) {
     .from("product-media")
     .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
   if (error) throw error;
+  const kind = file.type.startsWith("video/") ? "video" : "image";
+  // Hidden products never get a shareable link: only a private reference admins can open.
+  if (!published) return { url: privateMediaUrl(path), kind };
   const { data, error: e2 } = await supabase.storage
     .from("product-media")
-    .createSignedUrl(path, published ? TEN_YEARS : HIDDEN_LINK_TTL);
+    .createSignedUrl(path, TEN_YEARS);
   if (e2 || !data) throw e2 ?? new Error("Upload failed");
-  return { url: data.signedUrl, kind: file.type.startsWith("video/") ? "video" : "image" };
+  return { url: data.signedUrl, kind };
+}
+type MediaRow = { id: string; url: string };
+/** Issues shareable links for a product's media (used when it is, or stays, published). */
+async function publishProductMedia(rows: MediaRow[]) {
+  for (const m of rows) {
+    const path = mediaPath(m.url);
+    if (!path) continue;
+    const { data: sg, error } = await supabase.storage.from("product-media").createSignedUrl(path, TEN_YEARS);
+    if (error || !sg) throw error ?? new Error("Could not publish a photo");
+    const up = await supabase.from("product_images").update({ url: sg.signedUrl }).eq("id", m.id);
+    if (up.error) throw up.error;
+  }
+}
+/**
+ * Moves every file to a fresh path so links already handed out stop working, and stores a
+ * private reference. If any file cannot be moved, nothing stays half-hidden: it throws.
+ */
+async function hideProductMedia(rows: MediaRow[]) {
+  const moved: MediaRow[] = [];
+  try {
+    for (const m of rows) {
+      const from = mediaPath(m.url);
+      if (!from) continue;
+      const to = `${crypto.randomUUID()}.${from.split(".").pop() || "bin"}`;
+      let mv = await supabase.storage.from("product-media").move(from, to);
+      if (mv.error) mv = await supabase.storage.from("product-media").move(from, to);
+      if (mv.error) throw mv.error;
+      const url = privateMediaUrl(to);
+      moved.push({ id: m.id, url });
+      const up = await supabase.from("product_images").update({ url }).eq("id", m.id);
+      if (up.error) throw up.error;
+    }
+  } catch (e) {
+    await publishProductMedia(moved).catch(() => undefined);
+    throw e;
+  }
 }
 
 const empty = {
@@ -154,11 +194,31 @@ function EditProduct() {
       in_stock: f.stock_quantity > 0 && f.in_stock,
       updated_at: new Date().toISOString(),
     };
+    // Hide the photos first: the product is only saved as hidden once every old link is dead.
+    const hiding = !isNew && Boolean(p?.is_published) && !row.is_published;
+    if (hiding) {
+      try {
+        await hideProductMedia(p?.product_images ?? []);
+      } catch (e) {
+        setBusy(false);
+        toast.error(
+          `The product was not hidden because a photo could not be made private. Please try again. (${e instanceof Error ? e.message : "storage error"})`,
+        );
+        done();
+        return;
+      }
+    }
     const r = isNew
       ? await supabase.from("products").insert(row).select("id").single()
       : await supabase.from("products").update(row).eq("id", id).select("id").single();
     setBusy(false);
     if (r.error) {
+      if (hiding) {
+        // Saving failed, so the product is still published: give its photos working links again.
+        const { data: imgs } = await supabase.from("product_images").select("id,url").eq("product_id", id);
+        await publishProductMedia(imgs ?? []).catch(() => undefined);
+        done();
+      }
       toast.error(
         r.error.code === "23505" ? "That web address is taken, please save again." : r.error.message,
       );
@@ -200,26 +260,13 @@ function EditProduct() {
         setBusy(false);
       }
     }
-    // Hiding a product moves its files so links already handed out stop working.
-    if (!isNew && p?.is_published && !row.is_published) {
-      for (const m of p.product_images ?? []) {
-        const from = decodeURIComponent(m.url.match(/\/product-media\/([^?]+)/)?.[1] ?? "");
-        if (!from) continue;
-        const to = `${crypto.randomUUID()}.${from.split(".").pop() || "bin"}`;
-        const mv = await supabase.storage.from("product-media").move(from, to);
-        if (mv.error) continue;
-        const { data: sg } = await supabase.storage.from("product-media").createSignedUrl(to, HIDDEN_LINK_TTL);
-        if (sg) await supabase.from("product_images").update({ url: sg.signedUrl }).eq("id", m.id);
-      }
-    }
-    // Hidden products only get short-lived links; long-lived ones are issued when published again.
+    // Hidden products hold private references only; shareable links are issued when published again.
     if (!isNew && !p?.is_published && row.is_published) {
       const { data: imgs } = await supabase.from("product_images").select("id,url").eq("product_id", id);
-      for (const m of imgs ?? []) {
-        const path = decodeURIComponent(m.url.match(/\/product-media\/([^?]+)/)?.[1] ?? "");
-        if (!path) continue;
-        const { data: sg } = await supabase.storage.from("product-media").createSignedUrl(path, TEN_YEARS);
-        if (sg) await supabase.from("product_images").update({ url: sg.signedUrl }).eq("id", m.id);
+      try {
+        await publishProductMedia(imgs ?? []);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Could not publish a photo");
       }
     }
     toast.success("Saved");
@@ -580,17 +627,7 @@ function EditProduct() {
               {media.map((m, i) => (
                 <div key={m.id} className="border border-border bg-card">
                   <div className="relative aspect-[4/3] bg-muted">
-                    {m.kind === "video" ? (
-                      <video
-                        src={m.url}
-                        muted
-                        playsInline
-                        preload="metadata"
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <img src={m.url} alt="" className="h-full w-full object-cover" />
-                    )}
+                    <AdminMedia url={m.url} kind={m.kind} className="h-full w-full object-cover" />
                     {i === 0 && (
                       <span className="absolute start-2 top-2 bg-primary px-2 py-0.5 text-[10px] font-bold uppercase text-primary-foreground">
                         Main

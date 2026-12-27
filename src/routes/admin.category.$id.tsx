@@ -11,6 +11,7 @@ import { isLowStock } from "@/lib/inventory";
 import { FIXED_PRICE_AED, parsePriceInput, regularPrice } from "@/lib/pricing";
 import { adminCategoriesQuery, settingsQuery, type Product } from "@/lib/store";
 
+import { AdminMedia } from "@/components/admin/AdminMedia";
 export const Route = createFileRoute("/admin/category/$id")({ component: CategoryProducts });
 
 type Row = Product & { product_categories: { category_id: string; sort_order: number }[] };
@@ -197,7 +198,7 @@ function CategoryProducts() {
                   <GripVertical className="h-5 w-5 shrink-0 cursor-grab opacity-50" aria-label="Drag to reorder" />
                   <span className="w-5 shrink-0 text-center text-xs text-muted-foreground">{i + 1}</span>
                   <div className="h-14 w-16 shrink-0 overflow-hidden bg-muted">
-                    {img && <img src={img.url} alt="" className="h-full w-full object-contain" />}
+                    {img && <AdminMedia url={img.url} className="h-full w-full object-contain" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{p.name_en}</p>

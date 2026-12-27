@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Product } from "@/lib/store";
 import { isLowStock } from "@/lib/inventory";
 
+import { AdminMedia } from "@/components/admin/AdminMedia";
 export const Route = createFileRoute("/admin/products")({ component: Products });
 
 function Products() {
@@ -120,7 +121,7 @@ function Products() {
               className="flex items-center gap-4 p-3 hover:bg-secondary"
             >
               <div className="h-14 w-20 bg-muted">
-                {img && <img src={img.url} alt="" className="h-full w-full object-cover" />}
+                {img && <AdminMedia url={img.url} className="h-full w-full object-cover" />}
               </div>
               <div className="flex-1">
                 <p className="font-semibold">{p.name_en}</p>
