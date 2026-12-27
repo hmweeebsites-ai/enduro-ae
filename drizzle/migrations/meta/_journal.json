@@ -134,6 +134,13 @@
       "when": 1798394015276,
       "tag": "0018_hidden_content_access",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798397299545,
+      "tag": "0019_server_only_payment_status",
+      "breakpoints": true
     }
   ]
 }

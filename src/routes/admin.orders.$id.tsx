@@ -41,7 +41,6 @@ function OrderDetail() {
   if (!o) return <p>Loading…</p>;
   const upd = async (patch: {
     status?: string;
-    payment_status?: string;
     internal_notes?: string;
   }) => {
     const { error } = await supabase

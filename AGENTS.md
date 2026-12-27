@@ -46,3 +46,4 @@ use the editor.
 - Keep the cart context in `cart-context.ts` (non-component module) for the same hot-update reason.
 - Categories live in `categories` + `product_categories` (many-to-many); storefront nav, homepage tiles/filters and `/category/$slug` all read them dynamically — never hardcode category names.
 - Product order inside a category is `product_categories.sort_order`; the product editor diffs category links (never delete-all/reinsert) so positions survive edits.
+- Order payment status is written only by server code (`setOrderPaymentStatus` re-checks the admin role and records `payment_status_updated_by`, or verified Ziina updates); a DB trigger rejects browser-session writes to payment fields, so never update them with the browser client.

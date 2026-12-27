@@ -1,5 +1,7 @@
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { setOrderPaymentStatus } from "@/lib/ziina.functions";
 import {
   ORDER_GROUPS,
   PAY_GROUPS,
@@ -46,7 +48,7 @@ type OrderRef = {
   payment_method: string;
 };
 
-async function save(id: string, patch: { status?: string; payment_status?: string }) {
+async function save(id: string, patch: { status?: string }) {
   const { error } = await supabase
     .from("orders")
     .update({ ...patch, updated_at: new Date().toISOString() })
@@ -91,6 +93,8 @@ export function OrderStatusSelect({ order, onSaved }: { order: OrderRef; onSaved
 
 export function PaymentStatusSelect({ order, onSaved }: { order: OrderRef; onSaved: () => void }) {
   const current = payGroup(order.payment_status);
+  // Payment status is saved by the server, which re-checks the admin role and records who changed it.
+  const setPayment = useServerFn(setOrderPaymentStatus);
   return (
     <select
       aria-label={`Payment status for ${order.order_number}`}
@@ -104,7 +108,16 @@ export function PaymentStatusSelect({ order, onSaved }: { order: OrderRef; onSav
           !confirm("Mark this order as Paid? Only do this after you have received the money.")
         )
           return;
-        if (await save(order.id, { payment_status: next.value })) onSaved();
+        try {
+          await setPayment({
+            data: { orderId: order.id, paymentStatus: next.key === "paid" ? "paid" : "pending" },
+          });
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : "Could not save the payment status");
+          return;
+        }
+        toast.success("Saved");
+        onSaved();
       }}
     >
       {PAY_GROUPS.map((g) => (
