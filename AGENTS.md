@@ -39,6 +39,7 @@ use the editor.
 - Ziina marks paid only after re-fetching the payment intent from Ziina (webhook HMAC-verified); needs ZIINA_API_KEY and ZIINA_WEBHOOK_SECRET.
 - Checkout offers `ziina` (hosted Ziina page) only while `getPaymentAvailability` confirms Ziina accepts the key; otherwise it offers the manual `online` method (WhatsApp). Automatic `ziina` payment updates require verified Ziina status; admins may manually confirm any order as Paid only after explicitly confirming receipt.
 - Product media lives in private `product-media` bucket (public buckets blocked) with long-lived signed URLs stored in product_images.
+- Hidden products/categories never store a signed link: they store a private `/object/authenticated/` reference (`src/lib/media-links.ts`), admin screens render media through `AdminMedia` (session download), files are moved to a new path before hiding, and DB triggers reject signed links on hidden rows — so access always re-checks the admin role.
 - Admin = `user_roles` admin row; admin rows are granted only via backend; login checks has_role.
 - UI strings live in `src/lib/i18n.tsx`; RTL set on <html> from language.
 - Keep the language context in a separate non-component module so dictionary/provider hot updates do not disconnect mounted consumers.
