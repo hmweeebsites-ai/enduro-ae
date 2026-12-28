@@ -36,14 +36,8 @@ async function admin() {
 
 export const getPaymentAvailability = createServerFn({ method: "GET" }).handler(async () => {
   const db = await admin();
-  const { data: s } = await db.from("store_settings").select("cod_enabled, ziina_enabled").eq("id", 1).single();
-  const key = process.env["ZIINA_API_KEY"];
-  let ziinaReady = false;
-  if (s?.ziina_enabled && key && process.env["ZIINA_WEBHOOK_SECRET"]) {
-    const { ziinaKeyWorks } = await import("./ziina.server");
-    ziinaReady = await ziinaKeyWorks(key);
-  }
-  return checkoutPaymentAvailability(Boolean(s?.cod_enabled), ziinaReady);
+  const { data: s } = await db.from("store_settings").select("cod_enabled").eq("id", 1).single();
+  return checkoutPaymentAvailability(Boolean(s?.cod_enabled));
 });
 
 export const placeOrder = createServerFn({ method: "POST" })

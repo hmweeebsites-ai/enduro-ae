@@ -8,7 +8,7 @@ export const STATUSES = [
   "cancelled",
 ] as const;
 export const STATUS_EN: Record<string, string> = {
-  received: "New",
+  received: "Pending",
   confirmed: "Processing — Confirmed",
   preparing: "Processing — Preparing",
   shipped: "Shipped",
@@ -18,8 +18,8 @@ export const STATUS_EN: Record<string, string> = {
 };
 export const PAY_STATUSES = ["pending", "paid", "failed", "cancelled", "refunded"] as const;
 export const PAY_STATUS_EN: Record<string, string> = {
-  unpaid: "Pending",
-  pending: "Pending Payment",
+  unpaid: "Unpaid",
+  pending: "Unpaid",
   paid: "Paid",
   failed: "Failed",
   cancelled: "Cancelled",
@@ -33,7 +33,7 @@ export type OrderGroup = "new" | "active" | "completed" | "cancelled";
 export type PayGroup = "paid" | "unpaid";
 export const ACTIVE_STATUSES = ["confirmed", "preparing", "shipped", "out_for_delivery"];
 export const ORDER_GROUPS: { key: OrderGroup; label: string; value: string }[] = [
-  { key: "new", label: "New", value: "received" },
+  { key: "new", label: "Pending", value: "received" },
   { key: "active", label: "Active / In Progress", value: "confirmed" },
   { key: "completed", label: "Completed", value: "delivered" },
   { key: "cancelled", label: "Cancelled", value: "cancelled" },

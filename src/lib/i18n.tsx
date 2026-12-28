@@ -66,8 +66,8 @@ const dict = {
   cod: ["Cash on delivery", "الدفع عند الاستلام"],
   ziina: ["Pay online with Ziina", "الدفع الإلكتروني عبر زينة"],
   online_payment: ["Online Payment", "الدفع الإلكتروني"],
-  online_payment_notice: ["Payment details will be sent to you via WhatsApp after your order is confirmed. Please ensure your phone number is correct.", "Payment details will be sent to you via WhatsApp after your order is confirmed. Please ensure your phone number is correct."],
-  online_payment_notice_ar: ["سيتم إرسال تفاصيل الدفع إليك عبر واتساب بعد تأكيد طلبك. يرجى التأكد من صحة رقم هاتفك.", "سيتم إرسال تفاصيل الدفع إليك عبر واتساب بعد تأكيد طلبك. يرجى التأكد من صحة رقم هاتفك."],
+  online_payment_notice: ["Your order will be placed now without payment. We will send you the payment link via WhatsApp shortly. Please make sure your phone number is correct.", "Your order will be placed now without payment. We will send you the payment link via WhatsApp shortly. Please make sure your phone number is correct."],
+  online_payment_notice_ar: ["سيتم تسجيل طلبك الآن بدون دفع، وسنرسل لك رابط الدفع عبر واتساب قريباً. يرجى التأكد من صحة رقم هاتفك.", "سيتم تسجيل طلبك الآن بدون دفع، وسنرسل لك رابط الدفع عبر واتساب قريباً. يرجى التأكد من صحة رقم هاتفك."],
   ziina_notice: [
     "After placing your order you will be taken to Ziina's secure page to pay by card. Your order is confirmed once the payment is received.",
     "بعد تأكيد الطلب سيتم تحويلك إلى صفحة زينة الآمنة للدفع بالبطاقة. يتم تأكيد طلبك بعد استلام الدفعة.",
@@ -113,7 +113,7 @@ const dict = {
 export type DictKey = keyof typeof dict;
 
 export const STATUS_LABELS: Record<string, [string, string]> = {
-  received: ["Order Received", "تم استلام الطلب"],
+  received: ["Pending", "قيد الانتظار"],
   confirmed: ["Confirmed", "تم التأكيد"],
   preparing: ["Preparing", "قيد التجهيز"],
   shipped: ["Shipped", "تم الشحن"],
@@ -123,7 +123,7 @@ export const STATUS_LABELS: Record<string, [string, string]> = {
 };
 export const PAYMENT_LABELS: Record<string, [string, string]> = {
   unpaid: ["Unpaid", "غير مدفوع"],
-  pending: ["Pending Payment", "بانتظار الدفع"],
+  pending: ["Unpaid", "غير مدفوع"],
   paid: ["Paid", "مدفوع"],
   failed: ["Failed", "فشل"],
   cancelled: ["Cancelled", "ملغي"],

@@ -27,3 +27,4 @@
 - [x] Simplify admin category management with guided labels, dropdown product assignment, and drag/arrow ordering
 
 - [x] Simplify Orders to four order states and Paid/Unpaid controls, badges, filters and latest update times; verify independent saves and refresh on desktop/mobile with a temporary test order
+- [x] Checkout without a payment gateway: Online Payment always manual (WhatsApp link), new orders Pending / Unpaid; test customer-to-admin flow
