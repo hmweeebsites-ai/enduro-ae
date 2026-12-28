@@ -1,0 +1,1 @@
+ALTER TABLE public.store_settings ADD COLUMN online_enabled boolean NOT NULL DEFAULT true;

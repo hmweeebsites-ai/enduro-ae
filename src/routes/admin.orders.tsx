@@ -217,8 +217,13 @@ function Orders() {
                     {o.customer_name} · {o.phone}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {new Date(o.created_at).toLocaleString()} ·{" "}
-                    {PAY_METHOD_EN[o.payment_method] ?? o.payment_method}
+                    {new Date(o.created_at).toLocaleString()}
+                  </p>
+                  <p className="text-xs">
+                    <span className="text-muted-foreground">Payment method: </span>
+                    <span className="font-semibold">
+                      {PAY_METHOD_EN[o.payment_method] ?? o.payment_method}
+                    </span>
                   </p>
                 </div>
                 <span className="shrink-0 text-base font-bold">{formatAED(Number(o.total))}</span>

@@ -417,6 +417,7 @@ export type Database = {
           delivery_fees: NonNullable<Json>
           id: number
           instagram_url: string
+          online_enabled: boolean
           pages: NonNullable<Json>
           store_name: string
           unit_price: number
@@ -434,6 +435,7 @@ export type Database = {
           delivery_fees?: NonNullable<Json>
           id?: number
           instagram_url?: string
+          online_enabled?: boolean
           pages?: NonNullable<Json>
           store_name?: string
           unit_price?: number
@@ -450,6 +452,7 @@ export type Database = {
           delivery_fees?: NonNullable<Json>
           id?: number
           instagram_url?: string
+          online_enabled?: boolean
           pages?: NonNullable<Json>
           store_name?: string
           unit_price?: number

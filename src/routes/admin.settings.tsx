@@ -131,46 +131,69 @@ function SettingsPage() {
       </section>
       <section className="mt-10 grid gap-3">
         <h2 className="text-2xl uppercase">Payment methods</h2>
-        <label className="flex items-center gap-3 text-sm">
-          <Switch checked={f.cod_enabled} onCheckedChange={(v) => setF({ ...f, cod_enabled: v })} />
-          Cash on delivery
-        </label>
-        <label className="flex items-center gap-3 text-sm">
-          <Switch
-            checked={f.ziina_enabled}
-            onCheckedChange={(v) => setF({ ...f, ziina_enabled: v })}
-          />
-          Ziina online payment
-        </label>
         <p className="text-xs text-muted-foreground">
-          When this is on and Ziina accepts the saved API key, "Online Payment" at checkout sends
-          customers to Ziina's secure card page. If Ziina rejects the key, checkout falls back to
-          arranging payment over WhatsApp. Orders are marked paid only after Ziina confirms the
-          payment. Payments are live (real money).
+          Switch on the ways customers can choose to pay at checkout. Orders are always placed
+          without paying — you mark them Paid yourself in Orders. Press Save settings to apply.
         </p>
-        <div>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={registering}
-            onClick={async () => {
-              setRegistering(true);
-              try {
-                await registerWebhook();
-                toast.success("Secure Ziina webhook registered");
-              } catch (error) {
-                toast.error(error instanceof Error ? error.message : "Could not register webhook");
-              } finally {
-                setRegistering(false);
-              }
-            }}
-          >
-            {registering ? "Registering…" : "Register secure Ziina webhook"}
-          </Button>
-          <p className="mt-2 text-xs text-muted-foreground">
-            This replaces any existing webhook on the connected Ziina account.
+        <label className="flex items-start gap-3 border border-border p-4 text-sm">
+          <Switch
+            aria-label="Online Payment"
+            checked={f.online_enabled}
+            onCheckedChange={(v) => setF({ ...f, online_enabled: v })}
+          />
+          <span>
+            <span className="font-semibold">Online Payment</span>
+            <span className="block text-xs text-muted-foreground">
+              The customer is told the payment link will be sent via WhatsApp.
+            </span>
+          </span>
+        </label>
+        <label className="flex items-start gap-3 border border-border p-4 text-sm">
+          <Switch
+            aria-label="Cash on Delivery"
+            checked={f.cod_enabled}
+            onCheckedChange={(v) => setF({ ...f, cod_enabled: v })}
+          />
+          <span>
+            <span className="font-semibold">Cash / Pay on Delivery</span>
+            <span className="block text-xs text-muted-foreground">
+              The customer pays when the order arrives.
+            </span>
+          </span>
+        </label>
+        {!f.online_enabled && !f.cod_enabled && (
+          <p role="alert" className="text-sm text-destructive">
+            Both methods are off — customers will not be able to place orders.
           </p>
-        </div>
+        )}
+        <details className="text-sm">
+          <summary className="cursor-pointer text-muted-foreground">
+            Ziina card payments (not used at checkout)
+          </summary>
+          <div className="mt-3">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={registering}
+              onClick={async () => {
+                setRegistering(true);
+                try {
+                  await registerWebhook();
+                  toast.success("Secure Ziina webhook registered");
+                } catch (error) {
+                  toast.error(error instanceof Error ? error.message : "Could not register webhook");
+                } finally {
+                  setRegistering(false);
+                }
+              }}
+            >
+              {registering ? "Registering…" : "Register secure Ziina webhook"}
+            </Button>
+            <p className="mt-2 text-xs text-muted-foreground">
+              This replaces any existing webhook on the connected Ziina account.
+            </p>
+          </div>
+        </details>
       </section>
       <section className="mt-10 grid gap-3">
         <h2 className="text-2xl uppercase">Announcement bar</h2>

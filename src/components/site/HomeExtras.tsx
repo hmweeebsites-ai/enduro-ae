@@ -41,10 +41,10 @@ export function HowToOrder() {
   );
 }
 
-type S = { delivery_fees?: unknown; cod_enabled?: boolean | null; ziina_enabled?: boolean | null } | undefined;
+type S = { delivery_fees?: unknown; cod_enabled?: boolean | null; online_enabled?: boolean | null } | undefined;
 export function Faq({ s, price }: { s: S; price: number }) {
   const fees = Object.entries((s?.delivery_fees ?? {}) as Record<string, number>);
-  const methods = [s?.cod_enabled && "Cash on delivery", s?.ziina_enabled && "Online payment with Ziina"].filter(Boolean);
+  const methods = [s?.cod_enabled && "Cash on delivery", s?.online_enabled && "Online payment (we send the payment link via WhatsApp)"].filter(Boolean);
   const items: [string, React.ReactNode][] = [
     ["How much is delivery?", fees.length ? fees.map(([e, f]) => `${e}: ${f ? `AED ${f}` : "Free"}`).join(" · ") : "Delivery fees are shown at checkout."],
     ["How long does delivery take?", <>See our <Link to="/shipping" className="underline">Shipping & Delivery</Link> page.</>],

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { checkoutPaymentAvailability, checkoutPaymentMethod } from "./checkout-payment";
+import { checkoutPaymentAvailability, checkoutPaymentMethod, paymentMethodAllowed } from "./checkout-payment";
 import { parseSupportedPhone } from "./phone";
 import { calcTotals, deliveryFeeFor, productPrice, normalizePhone } from "./pricing";
 
@@ -36,8 +36,8 @@ async function admin() {
 
 export const getPaymentAvailability = createServerFn({ method: "GET" }).handler(async () => {
   const db = await admin();
-  const { data: s } = await db.from("store_settings").select("cod_enabled").eq("id", 1).single();
-  return checkoutPaymentAvailability(Boolean(s?.cod_enabled));
+  const { data: s } = await db.from("store_settings").select("cod_enabled, online_enabled").eq("id", 1).single();
+  return checkoutPaymentAvailability(Boolean(s?.cod_enabled), Boolean(s?.online_enabled));
 });
 
 export const placeOrder = createServerFn({ method: "POST" })
@@ -49,8 +49,12 @@ export const placeOrder = createServerFn({ method: "POST" })
     if (se || !s) throw new Error("Store unavailable");
     const fees = s.delivery_fees as Record<string, number>;
     if (!(data.emirate in fees)) throw new Error("We don't deliver to this emirate");
-    if (data.payment_method === "cod" && !s.cod_enabled)
-      throw new Error("Cash on delivery is not available");
+    if (!paymentMethodAllowed(data.payment_method, s))
+      throw new Error(
+        data.payment_method === "cod"
+          ? "Cash on delivery is not available"
+          : "Online payment is not available right now",
+      );
     if (
       data.payment_method === "ziina" &&
       !(s.ziina_enabled && process.env["ZIINA_API_KEY"] && process.env["ZIINA_WEBHOOK_SECRET"])

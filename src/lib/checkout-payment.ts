@@ -7,8 +7,19 @@ export type CheckoutPaymentMethod = z.infer<typeof checkoutPaymentMethod>;
 /**
  * Checkout never needs a payment gateway: Online Payment is always the manual
  * option (the store sends a payment link over WhatsApp), so an order can be
- * placed without paying. Ziina is not offered at checkout.
+ * placed without paying. Ziina is not offered at checkout. The admin switches
+ * Cash on Delivery and Online Payment on or off in Settings.
  */
-export function checkoutPaymentAvailability(codEnabled: boolean) {
-  return { cod: codEnabled, online: true, ziina: false };
+export function checkoutPaymentAvailability(codEnabled: boolean, onlineEnabled = true) {
+  return { cod: codEnabled, online: onlineEnabled, ziina: false };
+}
+
+/** Whether a new order may use this method, given what the admin switched on in Settings. */
+export function paymentMethodAllowed(
+  method: CheckoutPaymentMethod,
+  settings: { cod_enabled: boolean; online_enabled: boolean },
+) {
+  if (method === "cod") return settings.cod_enabled;
+  if (method === "online") return settings.online_enabled;
+  return true; // "ziina" has its own gateway checks in placeOrder
 }
