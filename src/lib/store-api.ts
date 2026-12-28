@@ -2,6 +2,7 @@
 // functions. On a copy hosted elsewhere (no private keys) they go to the Lovable-hosted
 // backend's /api/public/store endpoints instead, so no secret ever leaves Lovable Cloud.
 import { supabase } from "@/integrations/supabase/client";
+import { usesRemoteBackend } from "./backend-mode";
 import * as orders from "./orders.functions";
 import * as ziina from "./ziina.functions";
 
@@ -9,7 +10,7 @@ export const REMOTE_BACKEND = "https://project--b74e54e6-903e-4adb-b6e6-2dc4db32
 
 let mode: Promise<boolean> | undefined;
 function isRemote(): Promise<boolean> {
-  if (import.meta.env.SSR) return Promise.resolve(!process.env["SUPABASE_SERVICE_ROLE_KEY"]);
+  if (import.meta.env.SSR) return Promise.resolve(usesRemoteBackend());
   mode ??= orders
     .getBackendMode()
     .then((m) => m.remote)

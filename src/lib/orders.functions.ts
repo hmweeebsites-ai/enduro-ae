@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
+import { usesRemoteBackend } from "./backend-mode";
 import { orderInput, orderTokenInput, trackInput, ziinaStartInput } from "./orders-schema";
 
 // The logic lives in orders.server.ts; the /api/public/store endpoints call the same helpers.
@@ -11,10 +12,11 @@ export const getPaymentAvailability = createServerFn({ method: "GET" }).handler(
   return result;
 });
 
-/** True when this server has no private backend key, i.e. it is not the Lovable-hosted site. */
-export const getBackendMode = createServerFn({ method: "GET" }).handler(async () => ({
-  remote: !process.env["SUPABASE_SERVICE_ROLE_KEY"],
-}));
+/** True when this server holds no real private backend key, i.e. it is not the Lovable-hosted site. */
+export const getBackendMode = createServerFn({ method: "GET" }).handler(async () => {
+  setResponseHeader("Cache-Control", "no-store");
+  return { remote: usesRemoteBackend() };
+});
 
 export const placeOrder = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => orderInput.parse(d))
