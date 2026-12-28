@@ -63,15 +63,16 @@ function Orders() {
     if (
       action === "delete" &&
       !confirm(
-        `Permanently delete ${ids.length} order(s)? This CANNOT be undone. All customer, item and payment details will be lost forever.`,
+        `Permanently delete ${ids.length} order(s)? This CANNOT be undone. All customer, item and payment details will be lost forever. Items of orders that were not delivered or cancelled go back into stock.`,
       )
     )
       return;
     setBusy(true);
     let error;
     if (action === "delete") {
-      error = (await supabase.from("order_items").delete().in("order_id", ids)).error;
-      if (!error) error = (await supabase.from("orders").delete().in("id", ids)).error;
+      // One delete: the database removes the items with the order and returns the
+      // stock of any order that was still open (not delivered or cancelled).
+      error = (await supabase.from("orders").delete().in("id", ids)).error;
     } else {
       error = (
         await supabase

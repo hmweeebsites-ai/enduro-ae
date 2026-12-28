@@ -59,6 +59,8 @@ export async function createOrder(data: OrderInput) {
     .from("orders")
     .select("order_number, access_token")
     .eq("checkout_key", data.checkoutKey)
+    // Only the customer who placed it gets the order back: the key alone is not proof.
+    .eq("phone_normalized", normalizePhone(data.phone))
     .maybeSingle();
   if (existing) return { orderNumber: existing.order_number, token: existing.access_token };
 
@@ -136,6 +138,10 @@ export async function createOrder(data: OrderInput) {
   });
   if (error?.message.includes("INSUFFICIENT_STOCK"))
     throw new Error("Not enough stock for one or more items. Please review your cart.");
+  if (error?.message.includes("CHECKOUT_KEY_CONFLICT"))
+    throw new Error(
+      "This order was already submitted with different details. Please refresh the page and try again.",
+    );
   if (error || !order?.[0]) throw new Error("Could not save order");
   return { orderNumber: order[0].order_number, token: order[0].access_token };
 }
