@@ -16,7 +16,7 @@ import {
   type PageKey,
   type Settings,
 } from "@/lib/store";
-import { registerZiinaWebhook } from "@/lib/ziina.functions";
+import { registerZiinaWebhook } from "@/lib/store-api";
 
 export const Route = createFileRoute("/admin/settings")({ component: SettingsPage });
 

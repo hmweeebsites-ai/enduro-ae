@@ -35,6 +35,7 @@ import { Route as AdminCategoryIdRouteImport } from './routes/admin.category.$id
 import { Route as AdminOrdersIdRouteImport } from './routes/admin.orders.$id'
 import { Route as AdminProductsIdRouteImport } from './routes/admin.products.$id'
 import { Route as ApiPublicZiinaWebhookRouteImport } from './routes/api/public/ziina-webhook'
+import { Route as ApiPublicStoreActionRouteImport } from './routes/api/public/store/$action'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -166,6 +167,11 @@ const ApiPublicZiinaWebhookRoute = ApiPublicZiinaWebhookRouteImport.update({
   path: '/api/public/ziina-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicStoreActionRoute = ApiPublicStoreActionRouteImport.update({
+  id: '/api/public/store/$action',
+  path: '/api/public/store/$action',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/admin/orders/$id': typeof AdminOrdersIdRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/api/public/ziina-webhook': typeof ApiPublicZiinaWebhookRoute
+  '/api/public/store/$action': typeof ApiPublicStoreActionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -221,6 +228,7 @@ export interface FileRoutesByTo {
   '/admin/orders/$id': typeof AdminOrdersIdRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/api/public/ziina-webhook': typeof ApiPublicZiinaWebhookRoute
+  '/api/public/store/$action': typeof ApiPublicStoreActionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -250,6 +258,7 @@ export interface FileRoutesById {
   '/admin/orders/$id': typeof AdminOrdersIdRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/api/public/ziina-webhook': typeof ApiPublicZiinaWebhookRoute
+  '/api/public/store/$action': typeof ApiPublicStoreActionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -280,6 +289,7 @@ export interface FileRouteTypes {
     | '/admin/orders/$id'
     | '/admin/products/$id'
     | '/api/public/ziina-webhook'
+    | '/api/public/store/$action'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -307,6 +317,7 @@ export interface FileRouteTypes {
     | '/admin/orders/$id'
     | '/admin/products/$id'
     | '/api/public/ziina-webhook'
+    | '/api/public/store/$action'
   id:
     | '__root__'
     | '/'
@@ -335,6 +346,7 @@ export interface FileRouteTypes {
     | '/admin/orders/$id'
     | '/admin/products/$id'
     | '/api/public/ziina-webhook'
+    | '/api/public/store/$action'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -355,6 +367,7 @@ export interface RootRouteChildren {
   OrderNumberRoute: typeof OrderNumberRoute
   ProductSlugRoute: typeof ProductSlugRoute
   ApiPublicZiinaWebhookRoute: typeof ApiPublicZiinaWebhookRoute
+  ApiPublicStoreActionRoute: typeof ApiPublicStoreActionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -541,6 +554,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicZiinaWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/store/$action': {
+      id: '/api/public/store/$action'
+      path: '/api/public/store/$action'
+      fullPath: '/api/public/store/$action'
+      preLoaderRoute: typeof ApiPublicStoreActionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -608,6 +628,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrderNumberRoute: OrderNumberRoute,
   ProductSlugRoute: ProductSlugRoute,
   ApiPublicZiinaWebhookRoute: ApiPublicZiinaWebhookRoute,
+  ApiPublicStoreActionRoute: ApiPublicStoreActionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/cart";
 import { EMIRATE_AR, useI18n } from "@/lib/i18n";
-import { getPaymentAvailability, placeOrder, startZiinaPayment } from "@/lib/orders.functions";
+import { getPaymentAvailability, placeOrder, startZiinaPayment } from "@/lib/store-api";
 import { checkoutPaymentView, type CheckoutPaymentMethod } from "@/lib/checkout-payment";
 import { calcTotals, deliveryFeeFor, FIXED_PRICE_AED, formatAED, productPrice } from "@/lib/pricing";
 import { countryByIso, isValidNational, toInternational } from "@/lib/phone";

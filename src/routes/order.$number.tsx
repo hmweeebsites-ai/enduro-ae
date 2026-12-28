@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { EMIRATE_AR, PAYMENT_LABELS, STATUS_LABELS, useI18n } from "@/lib/i18n";
-import { getOrderByToken, refreshZiinaStatus, startZiinaPayment } from "@/lib/orders.functions";
+import { getOrderByToken, refreshZiinaStatus, startZiinaPayment } from "@/lib/store-api";
 import { formatAED } from "@/lib/pricing";
 import { settingsQuery, waLink } from "@/lib/store";
 

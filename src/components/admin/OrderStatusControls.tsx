@@ -1,7 +1,7 @@
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { setOrderPaymentStatus } from "@/lib/ziina.functions";
+import { setOrderPaymentStatus } from "@/lib/store-api";
 import {
   ORDER_GROUPS,
   PAY_GROUPS,

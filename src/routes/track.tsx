@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PAYMENT_LABELS, STATUS_LABELS, useI18n } from "@/lib/i18n";
-import { trackOrder } from "@/lib/orders.functions";
+import { trackOrder } from "@/lib/store-api";
 
 export const Route = createFileRoute("/track")({
   head: () => ({

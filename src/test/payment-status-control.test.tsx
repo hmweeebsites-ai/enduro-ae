@@ -5,7 +5,7 @@ const { update, setPayment } = vi.hoisted(() => ({ update: vi.fn(), setPayment: 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: () => ({ update }) },
 }));
-vi.mock("@/lib/ziina.functions", () => ({ setOrderPaymentStatus: setPayment }));
+vi.mock("@/lib/store-api", () => ({ setOrderPaymentStatus: setPayment }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 afterEach(() => vi.restoreAllMocks());
