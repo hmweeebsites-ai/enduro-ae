@@ -64,6 +64,7 @@ function SettingsPage() {
     }
     toast.success("Settings saved");
     qc.invalidateQueries({ queryKey: ["settings"] });
+    qc.invalidateQueries({ queryKey: ["payment-availability"] });
   };
   const txt = (
     k: "store_name" | "contact_phone" | "whatsapp_number" | "contact_email" | "instagram_url",

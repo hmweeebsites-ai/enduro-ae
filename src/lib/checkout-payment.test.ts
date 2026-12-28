@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkoutPaymentAvailability, checkoutPaymentMethod, paymentMethodAllowed } from "./checkout-payment";
+import { checkoutPaymentAvailability, checkoutPaymentMethod, checkoutPaymentView, paymentMethodAllowed } from "./checkout-payment";
 
 describe("checkout payment options", () => {
   it("always offers manual Online Payment and never needs a payment gateway", () => {
@@ -16,6 +16,14 @@ describe("checkout payment options", () => {
     expect(paymentMethodAllowed("cod", { cod_enabled: false, online_enabled: true })).toBe(false);
     expect(paymentMethodAllowed("online", { cod_enabled: false, online_enabled: true })).toBe(true);
     expect(paymentMethodAllowed("cod", { cod_enabled: true, online_enabled: false })).toBe(true);
+  });
+  it("says no method is available only after the saved settings show every method off", () => {
+    expect(checkoutPaymentView(undefined)).toEqual({ state: "loading", methods: [] });
+    expect(checkoutPaymentView(undefined, true)).toEqual({ state: "error", methods: [] });
+    expect(checkoutPaymentView(checkoutPaymentAvailability(false, false))).toEqual({ state: "none", methods: [] });
+    expect(checkoutPaymentView(checkoutPaymentAvailability(true, false))).toEqual({ state: "ready", methods: ["cod"] });
+    expect(checkoutPaymentView(checkoutPaymentAvailability(false, true))).toEqual({ state: "ready", methods: ["online"] });
+    expect(checkoutPaymentView(checkoutPaymentAvailability(true, true))).toEqual({ state: "ready", methods: ["cod", "online"] });
   });
   it("accepts only known payment methods", () => {
     expect(checkoutPaymentMethod.parse("online")).toBe("online");

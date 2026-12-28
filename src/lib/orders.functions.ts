@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { checkoutPaymentAvailability, checkoutPaymentMethod, paymentMethodAllowed } from "./checkout-payment";
 import { parseSupportedPhone } from "./phone";
@@ -36,7 +37,11 @@ async function admin() {
 
 export const getPaymentAvailability = createServerFn({ method: "GET" }).handler(async () => {
   const db = await admin();
-  const { data: s } = await db.from("store_settings").select("cod_enabled, online_enabled").eq("id", 1).single();
+  const { data: s, error } = await db.from("store_settings").select("cod_enabled, online_enabled").eq("id", 1).single();
+  // A failed read must not look like "every method is switched off".
+  if (error || !s) throw new Error("Could not load payment options");
+  // Never serve an earlier answer: a change in Admin Settings applies on the next load.
+  setResponseHeader("Cache-Control", "no-store");
   return checkoutPaymentAvailability(Boolean(s?.cod_enabled), Boolean(s?.online_enabled));
 });
 

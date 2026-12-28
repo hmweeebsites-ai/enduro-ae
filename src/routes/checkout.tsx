@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/cart";
 import { EMIRATE_AR, useI18n } from "@/lib/i18n";
 import { getPaymentAvailability, placeOrder, startZiinaPayment } from "@/lib/orders.functions";
-import type { CheckoutPaymentMethod } from "@/lib/checkout-payment";
+import { checkoutPaymentView, type CheckoutPaymentMethod } from "@/lib/checkout-payment";
 import { calcTotals, deliveryFeeFor, FIXED_PRICE_AED, formatAED, productPrice } from "@/lib/pricing";
 import { countryByIso, isValidNational, toInternational } from "@/lib/phone";
 import { PhoneField } from "@/components/site/PhoneField";
@@ -65,11 +65,27 @@ function Checkout() {
 
   const fees = (s?.delivery_fees ?? {}) as Record<string, number>;
   const emirates = Object.keys(fees);
-  const { data: payAvail } = useQuery({ queryKey: ["payment-availability"], queryFn: () => getPaymentAvailability() });
-  const methods = [payAvail?.cod && "cod", payAvail?.ziina && "ziina", payAvail?.online && "online"].filter(Boolean) as CheckoutPaymentMethod[];
+  // Always re-read the saved settings when checkout opens, so a change made in
+  // Admin Settings applies straight away instead of an earlier answer.
+  const {
+    data: payAvail,
+    isError: payFailed,
+    refetch: retryPay,
+  } = useQuery({
+    queryKey: ["payment-availability"],
+    queryFn: () => getPaymentAvailability(),
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: "always",
+    retry: 3,
+  });
+  const { state: payState, methods } = checkoutPaymentView(payAvail, payFailed);
+  const methodKey = methods.join(",");
   useEffect(() => {
-    if (!method && methods[0]) setMethod(methods[0]);
-  }, [methods, method]);
+    // Pick the first enabled method, and drop a choice the admin has switched off.
+    if (payState !== "ready") return;
+    if (!method || !methods.includes(method)) setMethod(methods[0] ?? "");
+  }, [payState, methodKey, method]);
   const price = Number(s?.unit_price ?? FIXED_PRICE_AED);
   const { data: live = [] } = useQuery(productsQuery);
   const priceOf = (i: { productId: string; unitPrice?: number | undefined }) => {
@@ -224,7 +240,18 @@ function Checkout() {
           />
         </div>
         <h2 className="eyebrow mt-4">{t("payment")}</h2>
-        {methods.length === 0 && <p className="text-sm text-destructive">{t("no_payment")}</p>}
+        {payState === "loading" && (
+          <p role="status" className="text-sm text-muted-foreground">{t("payment_loading")}</p>
+        )}
+        {payState === "error" && (
+          <p role="alert" className="text-sm text-destructive">
+            {t("payment_load_failed")}{" "}
+            <button type="button" className="underline" onClick={() => void retryPay()}>
+              {t("try_again")}
+            </button>
+          </p>
+        )}
+        {payState === "none" && <p className="text-sm text-destructive">{t("no_payment")}</p>}
         <div className="grid gap-3">
           {methods.map((m) => (
             <label

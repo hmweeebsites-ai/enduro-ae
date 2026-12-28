@@ -23,3 +23,17 @@ export function paymentMethodAllowed(
   if (method === "online") return settings.online_enabled;
   return true; // "ziina" has its own gateway checks in placeOrder
 }
+
+/**
+ * What checkout shows for payment. "No payment method" is only said once the
+ * saved settings have been read and every method is off — never while the
+ * answer is still loading or when it could not be read.
+ */
+export function checkoutPaymentView(
+  avail: Record<CheckoutPaymentMethod, boolean> | undefined,
+  failed = false,
+): { state: "loading" | "error" | "none" | "ready"; methods: CheckoutPaymentMethod[] } {
+  if (!avail) return { state: failed ? "error" : "loading", methods: [] };
+  const methods = (["cod", "ziina", "online"] as const).filter((m) => avail[m]);
+  return { state: methods.length ? "ready" : "none", methods };
+}
