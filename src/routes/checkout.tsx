@@ -8,13 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/cart";
-import { EMIRATE_AR, useI18n } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n";
+import { deliveryOptions, placeLabel } from "@/lib/delivery";
 import { getPaymentAvailability, placeOrder, startZiinaPayment } from "@/lib/store-api";
 import { checkoutPaymentView, type CheckoutPaymentMethod } from "@/lib/checkout-payment";
 import { calcTotals, deliveryFeeFor, FIXED_PRICE_AED, formatAED, productPrice } from "@/lib/pricing";
 import { countryByIso, isValidNational, toInternational } from "@/lib/phone";
 import { PhoneField } from "@/components/site/PhoneField";
-import { productsQuery, settingsQuery } from "@/lib/store";
+import { deliveryQuery, productsQuery, settingsQuery } from "@/lib/store";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -34,8 +35,6 @@ type F = {
   customer_name: string;
   phone: string;
   email: string;
-  emirate: string;
-  area: string;
   address: string;
   delivery_notes: string;
 };
@@ -52,19 +51,30 @@ function Checkout() {
     customer_name: "",
     phone: "",
     email: "",
-    emirate: "",
-    area: "",
     address: "",
     delivery_notes: "",
   });
   const [phoneCountry, setPhoneCountry] = useState(countryByIso("AE"));
-  const [errs, setErrs] = useState<Partial<Record<keyof F, string>>>({});
+  const [loc, setLoc] = useState({ country: "", city: "", area: "" });
+  const [errs, setErrs] = useState<Partial<Record<keyof F | "country" | "city" | "area", string>>>({});
   const [method, setMethod] = useState<CheckoutPaymentMethod | "">("");
   const [busy, setBusy] = useState(false);
   const checkoutKey = useRef<string | null>(null);
 
-  const fees = (s?.delivery_fees ?? {}) as Record<string, number>;
-  const emirates = Object.keys(fees);
+  // Re-read delivery places on opening checkout so admin changes apply straight away.
+  const {
+    data: tree,
+    isPending: zonesLoading,
+    isError: zonesFailed,
+    refetch: retryZones,
+  } = useQuery({ ...deliveryQuery, staleTime: 0, refetchOnMount: "always" });
+  const countries = deliveryOptions(tree ?? []);
+  // A single choice is selected for the shopper; the first country is the default.
+  const country = countries.find((c) => c.id === loc.country) ?? countries[0];
+  const cities = country?.delivery_cities ?? [];
+  const city = cities.find((c) => c.id === loc.city) ?? (cities.length === 1 ? cities[0] : undefined);
+  const areas = city?.delivery_areas ?? [];
+  const area = areas.find((a) => a.id === loc.area) ?? (areas.length === 1 ? areas[0] : undefined);
   // Always re-read the saved settings when checkout opens, so a change made in
   // Admin Settings applies straight away instead of an earlier answer.
   const {
@@ -92,7 +102,7 @@ function Checkout() {
     const lp = live.find((x) => x.id === i.productId);
     return lp ? productPrice(lp, price) : (i.unitPrice ?? price);
   };
-  const fee = deliveryFeeFor(items.map((i) => live.find((x) => x.id === i.productId)?.slug), f.emirate ? Number(fees[f.emirate] ?? 0) : 0);
+  const fee = deliveryFeeFor(items.map((i) => live.find((x) => x.id === i.productId)?.slug), area ? Number(area.fee) : 0);
   const tot = calcTotals(
     items.map((i) => i.quantity * priceOf(i)),
     1,
@@ -117,17 +127,21 @@ function Checkout() {
     if (f.customer_name.trim().length < 2) er.customer_name = t("required");
     if (!isValidNational(phoneCountry, f.phone)) er.phone = t("invalid_phone");
     if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) er.email = "Invalid email";
-    if (!f.emirate) er.emirate = t("required");
-    if (f.area.trim().length < 2) er.area = t("required");
+    if (!country) er.country = t("required");
+    if (!city) er.city = t("required");
+    if (!area) er.area = t("required");
     if (f.address.trim().length < 5) er.address = t("required");
     setErrs(er);
-    if (Object.keys(er).length || !method) return;
+    if (Object.keys(er).length || !method || !city || !area) return;
     setBusy(true);
     try {
       const submissionKey = (checkoutKey.current ??= crypto.randomUUID());
       const r = await place({
         data: {
           ...f,
+          areaId: area.id,
+          emirate: city.name_en,
+          area: area.name_en,
           phone: toInternational(phoneCountry, f.phone),
           payment_method: method,
           checkoutKey: submissionKey,
@@ -176,6 +190,34 @@ function Checkout() {
     </div>
   );
 
+  const placeSelect = (
+    k: "country" | "city" | "area",
+    label: string,
+    value: string | undefined,
+    options: { id: string; name_en: string; name_ar: string }[],
+    onPick: (id: string) => void,
+  ) => (
+    <div className="grid gap-2">
+      <Label htmlFor={k}>{label}</Label>
+      <select
+        id={k}
+        value={value ?? ""}
+        onChange={(e) => onPick(e.target.value)}
+        disabled={options.length === 0}
+        aria-invalid={!!errs[k]}
+        className="h-11 w-full min-w-0 border border-input bg-background px-3 text-sm disabled:opacity-50"
+      >
+        {!value && <option value="">—</option>}
+        {options.map((o) => (
+          <option key={o.id} value={o.id}>
+            {placeLabel(o)}
+          </option>
+        ))}
+      </select>
+      {errs[k] && <p className="text-xs text-destructive">{errs[k]}</p>}
+    </div>
+  );
+
   return (
     <form
       onSubmit={submit}
@@ -200,24 +242,40 @@ function Checkout() {
           {errs.phone && <p className="text-xs text-destructive">{errs.phone}</p>}
         </div>
         {field("email", t("email_opt"), { type: "email", autoComplete: "email", dir: "ltr" })}
-        <div className="grid gap-2">
-          <Label htmlFor="emirate">{t("emirate")}</Label>
-          <select
-            id="emirate"
-            value={f.emirate}
-            onChange={set("emirate")}
-            className="h-10 border border-input bg-background px-3 text-sm"
-          >
-            <option value="">—</option>
-            {emirates.map((e) => (
-              <option key={e} value={e}>
-                {lang === "ar" ? (EMIRATE_AR[e] ?? e) : e}
-              </option>
-            ))}
-          </select>
-          {errs.emirate && <p className="text-xs text-destructive">{errs.emirate}</p>}
-        </div>
-        {field("area", t("area"), { maxLength: 100 })}
+        {zonesLoading && (
+          <p role="status" className="text-sm text-muted-foreground">{t("delivery_loading")}</p>
+        )}
+        {zonesFailed && (
+          <p role="alert" className="text-sm text-destructive">
+            {t("delivery_load_failed")}{" "}
+            <button type="button" className="underline" onClick={() => void retryZones()}>
+              {t("try_again")}
+            </button>
+          </p>
+        )}
+        {!zonesLoading && !zonesFailed && countries.length === 0 && (
+          <p role="alert" className="text-sm text-destructive">{t("no_delivery")}</p>
+        )}
+        {countries.length > 0 && (
+          <div className="grid gap-6 sm:grid-cols-2">
+            {placeSelect("country", t("country"), country?.id, countries, (id) =>
+              setLoc({ country: id, city: "", area: "" }),
+            )}
+            {placeSelect("city", t("city"), city?.id, cities, (id) =>
+              setLoc({ country: country?.id ?? "", city: id, area: "" }),
+            )}
+            <div className="sm:col-span-2">
+              {placeSelect("area", t("area"), area?.id, areas, (id) =>
+                setLoc({ country: country?.id ?? "", city: city?.id ?? "", area: id }),
+              )}
+              {area && (
+                <p role="status" className="mt-2 text-sm text-muted-foreground">
+                  {t("delivery")}: {fee === 0 ? t("free") : formatAED(fee, lang)}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
         <div className="grid gap-2">
           <Label htmlFor="address">{t("address")}</Label>
           <Textarea
@@ -301,7 +359,7 @@ function Checkout() {
           </div>
           <div className="flex justify-between">
             <span>{t("delivery")}</span>
-            <span>{f.emirate ? (fee === 0 ? t("free") : formatAED(fee, lang)) : "—"}</span>
+            <span>{area ? (fee === 0 ? t("free") : formatAED(fee, lang)) : "—"}</span>
           </div>
           <div className="mt-2 flex justify-between text-lg font-bold">
             <span>{t("total")}</span>

@@ -101,6 +101,7 @@ function OrderDetail() {
           <p className="mt-3">{o.address}</p>
           <p>
             {o.area}, {o.emirate}
+            {o.country ? `, ${o.country}` : ""}
           </p>
           {o.delivery_notes && (
             <p className="mt-3 italic text-muted-foreground">“{o.delivery_notes}”</p>

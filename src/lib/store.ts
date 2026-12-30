@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { sortDelivery, type DeliveryCountry } from "./delivery";
 
 export type Product = Database["public"]["Tables"]["products"]["Row"] & {
   product_images: Database["public"]["Tables"]["product_images"]["Row"][];
@@ -81,6 +82,17 @@ export const settingsQuery = queryOptions({
     const { data, error } = await supabase.from("store_settings").select("*").eq("id", 1).single();
     if (error) throw error;
     return data as Settings;
+  },
+});
+// Countries, cities and delivery areas. Shoppers receive only switched-on rows (RLS).
+export const deliveryQuery = queryOptions({
+  queryKey: ["delivery"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("delivery_countries")
+      .select("*, delivery_cities(*, delivery_areas(*))");
+    if (error) throw error;
+    return sortDelivery(data as DeliveryCountry[]);
   },
 });
 export const reviewsQuery = queryOptions({

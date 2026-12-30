@@ -6,7 +6,9 @@ export const orderInput = z.object({
   customer_name: z.string().trim().min(2).max(100),
   phone: z.string().trim().min(7).max(20),
   email: z.string().trim().email().max(255).optional().or(z.literal("")),
-  emirate: z.string().min(2).max(40),
+  // The delivery area chosen at checkout; older copies of the site send only emirate + area.
+  areaId: z.string().uuid().optional(),
+  emirate: z.string().min(2).max(100),
   area: z.string().trim().min(2).max(100),
   address: z.string().trim().min(5).max(500),
   delivery_notes: z.string().trim().max(500).optional(),

@@ -21,6 +21,7 @@ import {
   productsQuery,
   reviewsQuery,
   settingsQuery,
+  deliveryQuery,
 } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
@@ -49,6 +50,7 @@ function Home() {
   const { data: products = [] } = useQuery(productsQuery);
   const { data: reviews = [] } = useQuery(reviewsQuery);
   const { data: s } = useQuery(settingsQuery);
+  const { data: delivery } = useQuery(deliveryQuery);
   const price = Number(s?.unit_price ?? FIXED_PRICE_AED);
   const { data: cats = [] } = useQuery(categoriesQuery);
   const [category, setCategory] = useState<string>("all");
@@ -307,7 +309,7 @@ function Home() {
           ))}
         </div>
       </section>
-      <Faq s={s} price={price} />
+      <Faq s={s} price={price} delivery={delivery} />
     </>
   );
 }

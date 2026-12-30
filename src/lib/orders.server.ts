@@ -10,6 +10,7 @@ import type {
   trackInput,
   ziinaStartInput,
 } from "./orders-schema";
+import { resolveDelivery, type AreaLookup } from "./delivery";
 import { parseSupportedPhone } from "./phone";
 import { calcTotals, deliveryFeeFor, productPrice, normalizePhone } from "./pricing";
 
@@ -39,8 +40,27 @@ export async function createOrder(data: OrderInput) {
   const db = await admin();
   const { data: s, error: se } = await db.from("store_settings").select("*").eq("id", 1).single();
   if (se || !s) throw new Error("Store unavailable");
-  const fees = s.delivery_fees as Record<string, number>;
-  if (!(data.emirate in fees)) throw new Error("We don't deliver to this emirate");
+  // The fee and place names always come from the saved delivery area, never from the browser.
+  let place = { country: null as string | null, emirate: data.emirate, area: data.area };
+  let baseFee: number;
+  if (data.areaId) {
+    const { data: a } = await db
+      .from("delivery_areas")
+      .select(
+        "name_en, fee, is_enabled, delivery_cities(name_en, is_enabled, delivery_countries(name_en, is_enabled))",
+      )
+      .eq("id", data.areaId)
+      .maybeSingle();
+    const d = resolveDelivery(a as unknown as AreaLookup | null);
+    if (!d) throw new Error("We don't deliver to this area right now. Please choose another area.");
+    baseFee = d.fee;
+    place = { country: d.country, emirate: d.city, area: d.area };
+  } else {
+    // Older copies of the site (before delivery areas) still send an emirate name.
+    const fees = s.delivery_fees as Record<string, number>;
+    if (!(data.emirate in fees)) throw new Error("We don't deliver to this emirate");
+    baseFee = Number(fees[data.emirate] ?? 0);
+  }
   if (!paymentMethodAllowed(data.payment_method, s))
     throw new Error(
       data.payment_method === "cod"
@@ -108,7 +128,7 @@ export async function createOrder(data: OrderInput) {
     1,
     deliveryFeeFor(
       ids.map((id) => prods?.find((x) => x.id === id)?.slug),
-      Number(fees[data.emirate] ?? 0),
+      baseFee,
     ),
   );
 
@@ -123,8 +143,9 @@ export async function createOrder(data: OrderInput) {
       phone: data.phone,
       phone_normalized: normalizePhone(data.phone),
       email: data.email || null,
-      emirate: data.emirate,
-      area: data.area,
+      country: place.country,
+      emirate: place.emirate,
+      area: place.area,
       address: data.address,
       delivery_notes: data.delivery_notes || null,
       payment_method: data.payment_method,
@@ -147,7 +168,7 @@ export async function createOrder(data: OrderInput) {
 }
 
 const publicFields =
-  "order_number, customer_name, emirate, area, address, payment_method, payment_status, status, subtotal, delivery_fee, total, created_at, order_items(product_name, variant_name, image_url, unit_price, quantity)";
+  "order_number, customer_name, country, emirate, area, address, payment_method, payment_status, status, subtotal, delivery_fee, total, created_at, order_items(product_name, variant_name, image_url, unit_price, quantity)";
 
 export async function findOrderByToken(data: z.infer<typeof orderTokenInput>) {
   const db = await admin();

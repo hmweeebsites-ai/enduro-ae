@@ -153,6 +153,7 @@ function Confirmation() {
         </div>
         <p className="mt-4 text-muted-foreground">
           {o.address}, {o.area}, {lang === "ar" ? (EMIRATE_AR[o.emirate] ?? o.emirate) : o.emirate}
+          {o.country ? `, ${o.country}` : ""}
         </p>
       </div>
       <div className="mt-10 flex flex-wrap gap-3">

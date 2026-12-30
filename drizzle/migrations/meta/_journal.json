@@ -155,6 +155,13 @@
       "when": 1798483481359,
       "tag": "0021_order_integrity_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798622660952,
+      "tag": "0022_delivery_zones",
+      "breakpoints": true
     }
   ]
 }

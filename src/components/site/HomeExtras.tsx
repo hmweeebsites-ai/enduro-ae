@@ -1,3 +1,4 @@
+import { deliveryOptions, type DeliveryCity, type DeliveryCountry } from "@/lib/delivery";
 import { Link } from "@tanstack/react-router";
 
 export function RiderGallery({ imgs }: { imgs: string[] }) {
@@ -41,12 +42,19 @@ export function HowToOrder() {
   );
 }
 
-type S = { delivery_fees?: unknown; cod_enabled?: boolean | null; online_enabled?: boolean | null } | undefined;
-export function Faq({ s, price }: { s: S; price: number }) {
-  const fees = Object.entries((s?.delivery_fees ?? {}) as Record<string, number>);
+type S = { cod_enabled?: boolean | null; online_enabled?: boolean | null } | undefined;
+export function Faq({ s, price, delivery }: { s: S; price: number; delivery?: DeliveryCountry[] | undefined }) {
+  const zones = deliveryOptions(delivery ?? []);
+  const cities = zones.length === 1 ? (zones[0]?.delivery_cities ?? []) : [];
+  const feeText = (c: DeliveryCity) => {
+    const f = c.delivery_areas.map((a) => Number(a.fee));
+    const lo = Math.min(...f);
+    const hi = Math.max(...f);
+    return lo === hi ? (lo ? `AED ${lo}` : "Free") : `AED ${lo}–${hi}`;
+  };
   const methods = [s?.cod_enabled && "Cash on delivery", s?.online_enabled && "Online payment (we send the payment link via WhatsApp)"].filter(Boolean);
   const items: [string, React.ReactNode][] = [
-    ["How much is delivery?", fees.length ? fees.map(([e, f]) => `${e}: ${f ? `AED ${f}` : "Free"}`).join(" · ") : "Delivery fees are shown at checkout."],
+    ["How much is delivery?", cities.length > 0 && cities.length <= 10 ? cities.map((c) => `${c.name_en}: ${feeText(c)}`).join(" · ") : "The delivery fee depends on your area and is shown at checkout."],
     ["How long does delivery take?", <>See our <Link to="/shipping" className="underline">Shipping & Delivery</Link> page.</>],
     ["Which payment methods do you accept?", methods.length ? methods.join(" and ") + "." : "Please contact us on WhatsApp to arrange payment."],
     ["Can I return or exchange?", <>See our <Link to="/returns" className="underline">Returns & Exchange</Link> policy.</>],

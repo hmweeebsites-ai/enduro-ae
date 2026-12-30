@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -20,15 +20,6 @@ import { registerZiinaWebhook } from "@/lib/store-api";
 
 export const Route = createFileRoute("/admin/settings")({ component: SettingsPage });
 
-const ALL_EMIRATES = [
-  "Abu Dhabi",
-  "Dubai",
-  "Sharjah",
-  "Ajman",
-  "Umm Al Quwain",
-  "Ras Al Khaimah",
-  "Fujairah",
-];
 const PAGES: [PageKey, string][] = [
   ["about", "About"],
   ["shipping", "Shipping & Delivery"],
@@ -51,7 +42,6 @@ function SettingsPage() {
     }
   }, [s]);
   if (!f) return <p>Loading…</p>;
-  const fees = f.delivery_fees as Record<string, number>;
   const save = async () => {
     const { id: _id, ...rest } = f;
     const { error } = await supabase
@@ -96,40 +86,13 @@ function SettingsPage() {
           <p className="text-xs text-muted-foreground">Same price for every pair.</p>
         </div>
       </section>
-      <section className="mt-10">
-        <h2 className="text-2xl uppercase">Delivery fees by emirate</h2>
-        <p className="text-xs text-muted-foreground">
-          Untick an emirate to stop delivering there. 0 = free.
-        </p>
-        <div className="mt-4 grid gap-2">
-          {ALL_EMIRATES.map((e) => (
-            <div key={e} className="flex items-center gap-4">
-              <input
-                type="checkbox"
-                checked={e in fees}
-                onChange={(ev) => {
-                  const n = { ...fees };
-                  if (ev.target.checked) n[e] = 0;
-                  else delete n[e];
-                  setF({ ...f, delivery_fees: n });
-                }}
-              />
-              <span className="w-40 text-sm">{e}</span>
-              {e in fees && (
-                <Input
-                  type="number"
-                  min={0}
-                  className="w-28"
-                  value={fees[e]}
-                  onChange={(ev) =>
-                    setF({ ...f, delivery_fees: { ...fees, [e]: Number(ev.target.value) } })
-                  }
-                />
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
+      <p className="mt-6 text-sm text-muted-foreground">
+        Delivery countries, cities, areas and fees are managed in{" "}
+        <Link to="/admin/shipping" className="underline">
+          Shipping &amp; Delivery
+        </Link>
+        .
+      </p>
       <section className="mt-10 grid gap-3">
         <h2 className="text-2xl uppercase">Payment methods</h2>
         <p className="text-xs text-muted-foreground">

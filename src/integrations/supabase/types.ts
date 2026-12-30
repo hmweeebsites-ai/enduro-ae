@@ -88,6 +88,115 @@ export type Database = {
         }
         Relationships: []
       }
+      delivery_areas: {
+        Row: {
+          city_id: string
+          created_at: string
+          fee: number
+          id: string
+          is_enabled: boolean
+          name_ar: string
+          name_en: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          city_id: string
+          created_at?: string
+          fee?: number
+          id?: string
+          is_enabled?: boolean
+          name_ar?: string
+          name_en: string
+          sort_order?: number
+        }
+        Update: {
+          city_id?: string
+          created_at?: string
+          fee?: number
+          id?: string
+          is_enabled?: boolean
+          name_ar?: string
+          name_en?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_areas_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      delivery_cities: {
+        Row: {
+          country_id: string
+          created_at: string
+          id: string
+          is_enabled: boolean
+          name_ar: string
+          name_en: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          country_id: string
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          name_ar?: string
+          name_en: string
+          sort_order?: number
+        }
+        Update: {
+          country_id?: string
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          name_ar?: string
+          name_en?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_cities_country_id_fkey"
+            columns: ["country_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_countries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      delivery_countries: {
+        Row: {
+          created_at: string
+          id: string
+          is_enabled: boolean
+          name_ar: string
+          name_en: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          name_ar?: string
+          name_en: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          name_ar?: string
+          name_en?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           id: string
@@ -144,6 +253,7 @@ export type Database = {
           archived_at: string | null
           area: string
           checkout_key: string | null
+          country: string | null
           created_at: string
           customer_name: string
           delivery_fee: number
@@ -181,6 +291,7 @@ export type Database = {
           archived_at?: string | null
           area: string
           checkout_key?: string | null
+          country?: string | null
           created_at?: string
           customer_name: string
           delivery_fee: number
@@ -217,6 +328,7 @@ export type Database = {
           archived_at?: string | null
           area?: string
           checkout_key?: string | null
+          country?: string | null
           created_at?: string
           customer_name?: string
           delivery_fee?: number
