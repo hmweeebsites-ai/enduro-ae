@@ -16,6 +16,7 @@ import { calcTotals, deliveryFeeFor, FIXED_PRICE_AED, formatAED, productPrice } 
 import { countryByIso, isValidNational, toInternational } from "@/lib/phone";
 import { PhoneField } from "@/components/site/PhoneField";
 import { deliveryQuery, productsQuery, settingsQuery } from "@/lib/store";
+import { rememberOrder } from "@/lib/my-orders";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -153,6 +154,7 @@ function Checkout() {
           })),
         },
       });
+      rememberOrder({ number: r.orderNumber, token: r.token });
       clear();
       void qc.invalidateQueries({ queryKey: ["products"] });
       void qc.invalidateQueries({ queryKey: ["product"] });

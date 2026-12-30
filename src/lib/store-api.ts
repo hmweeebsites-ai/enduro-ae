@@ -50,7 +50,6 @@ export const getPaymentAvailability = async () =>
     : orders.getPaymentAvailability();
 export const placeOrder = route(orders.placeOrder, "place-order");
 export const getOrderByToken = route(orders.getOrderByToken, "order");
-export const trackOrder = route(orders.trackOrder, "track-order");
 export const startZiinaPayment = route(orders.startZiinaPayment, "ziina-start");
 export const refreshZiinaStatus = route(orders.refreshZiinaStatus, "ziina-refresh");
 export const setOrderPaymentStatus = route(

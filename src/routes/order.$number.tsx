@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, MessageCircle } from "lucide-react";
+import { CheckCircle2, Copy, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -123,6 +123,28 @@ function Confirmation() {
           </Button>
         </div>
       )}
+      <div className="mt-6 border border-border p-4 text-sm">
+        <p className="font-semibold">Keep this page's link to track your order</p>
+        <p className="mt-1 text-muted-foreground">
+          It is your private tracking link. This phone or computer remembers it under Track order; on
+          another device you will need the link itself.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-3 rounded-none uppercase tracking-widest"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(window.location.href);
+              toast.success("Tracking link copied");
+            } catch {
+              toast.error("Could not copy. Copy the address from your browser instead.");
+            }
+          }}
+        >
+          <Copy className="h-4 w-4" /> Copy tracking link
+        </Button>
+      </div>
       <ul className="mt-10 divide-y divide-border border-y border-border">
         {o.order_items.map((i, k) => (
           <li key={k} className="flex items-center gap-4 py-4 text-sm">

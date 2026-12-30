@@ -35,7 +35,7 @@ use the editor.
 - The hero lens demo loops a crossfade between the clear cutout and a lens-only tinted derivative aligned to the same frame; only lens tint may differ, and original photo assets are retained.
 - Order totals are computed only in `placeOrder` server fn from DB settings; never trust client prices.
 - Reserve product stock only in the `create_order_with_stock` transaction; the order-status trigger restores stock exactly once using `inventory_reserved`, preventing races and overselling.
-- Orders/order_items are admin-only via RLS; customers read orders only through token or order#+phone server fns.
+- Orders/order_items are admin-only via RLS; customers read an order only with its `access_token` (the private `/order/$number?t=` link, parsed by `src/lib/my-orders.ts`); never add a lookup by order number, phone or name, because none of them proves ownership.
 - Ziina marks paid only after re-fetching the payment intent from Ziina (webhook HMAC-verified); needs ZIINA_API_KEY and ZIINA_WEBHOOK_SECRET.
 - Checkout never needs a payment gateway: it offers `cod` and the manual `online` method (payment link sent over WhatsApp) and never redirects to pay, because the owner wants every order submitted unpaid; Ziina code stays only for existing `ziina` orders. Automatic `ziina` payment updates require verified Ziina status; admins may manually confirm any order as Paid only after explicitly confirming receipt.
 - Product media lives in private `product-media` bucket (public buckets blocked) with long-lived signed URLs stored in product_images.

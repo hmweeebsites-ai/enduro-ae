@@ -95,8 +95,8 @@ const dict = {
   whatsapp_us: ["Message us on WhatsApp", "راسلنا على واتساب"],
   track_title: ["Track your order", "تتبع طلبك"],
   track_help: [
-    "Enter your order number and the phone number used at checkout.",
-    "أدخل رقم الطلب ورقم الهاتف المستخدم عند الطلب.",
+    "For your privacy, orders open only through the private link shown after checkout.",
+    "حفاظاً على خصوصيتك، تُفتح الطلبات فقط عبر الرابط الخاص الذي يظهر بعد إتمام الطلب.",
   ],
   track_btn: ["Track", "تتبع"],
   not_found: ["No order matches these details.", "لا يوجد طلب مطابق لهذه البيانات."],

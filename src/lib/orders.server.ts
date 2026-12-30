@@ -7,7 +7,6 @@ import type {
   OrderInput,
   orderTokenInput,
   paymentStatusInput,
-  trackInput,
   ziinaStartInput,
 } from "./orders-schema";
 import { resolveDelivery, type AreaLookup } from "./delivery";
@@ -179,24 +178,6 @@ export async function findOrderByToken(data: z.infer<typeof orderTokenInput>) {
     .eq("access_token", data.token)
     .maybeSingle();
   return o;
-}
-
-export async function lookupOrder(data: z.infer<typeof trackInput>) {
-  const phone = normalizePhone(data.phone);
-  if (phone.replace(/\D/g, "").length < 9) return null;
-  const db = await admin();
-  const num = data.orderNumber.toUpperCase().replace(/^(?!END-)/, "END-");
-  const { data: o } = await db
-    .from("orders")
-    .select("order_number, status, payment_status, customer_name")
-    .eq("order_number", num)
-    .eq("phone_normalized", phone)
-    .maybeSingle();
-  if (!o) return null;
-  // Require the checkout name too, so a phone number alone cannot reveal orders.
-  const norm = (v: string) => v.trim().toLowerCase().replace(/\s+/g, " ");
-  if (norm(data.name) !== norm(o.customer_name)) return null;
-  return { order_number: o.order_number, status: o.status, payment_status: o.payment_status };
 }
 
 const ALLOWED_ORIGINS = new Set([

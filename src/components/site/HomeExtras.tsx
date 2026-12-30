@@ -59,7 +59,7 @@ export function Faq({ s, price, delivery }: { s: S; price: number; delivery?: De
     ["Which payment methods do you accept?", methods.length ? methods.join(" and ") + "." : "Please contact us on WhatsApp to arrange payment."],
     ["Can I return or exchange?", <>See our <Link to="/returns" className="underline">Returns & Exchange</Link> policy.</>],
     ["How much are the sunglasses?", `Every pair is AED ${price}. For product questions, message us via the Contact page.`],
-    ["How do I track my order?", <>Use the <Link to="/track" className="underline">Track order</Link> page with your order number and mobile number.</>],
+    ["How do I track my order?", <>Use the <Link to="/track" className="underline">Track order</Link> page on the phone or computer you ordered from, or open the private link from your order confirmation.</>],
   ];
   return (
     <section className="border-t border-border bg-secondary py-20">

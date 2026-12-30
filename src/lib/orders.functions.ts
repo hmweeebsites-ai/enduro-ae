@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { usesRemoteBackend } from "./backend-mode";
-import { orderInput, orderTokenInput, trackInput, ziinaStartInput } from "./orders-schema";
+import { orderInput, orderTokenInput, ziinaStartInput } from "./orders-schema";
 
 // The logic lives in orders.server.ts; the /api/public/store endpoints call the same helpers.
 export const getPaymentAvailability = createServerFn({ method: "GET" }).handler(async () => {
@@ -26,9 +26,6 @@ export const getOrderByToken = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => orderTokenInput.parse(d))
   .handler(async ({ data }) => (await import("./orders.server")).findOrderByToken(data));
 
-export const trackOrder = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => trackInput.parse(d))
-  .handler(async ({ data }) => (await import("./orders.server")).lookupOrder(data));
 
 export const startZiinaPayment = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => ziinaStartInput.parse(d))

@@ -31,11 +31,6 @@ export const orderTokenInput = z.object({
   orderNumber: z.string().max(30),
   token: z.string().uuid(),
 });
-export const trackInput = z.object({
-  orderNumber: z.string().trim().max(30),
-  phone: z.string().max(25),
-  name: z.string().trim().min(2).max(100),
-});
 export const ziinaStartInput = orderTokenInput.extend({ origin: z.string().url() });
 export const paymentStatusInput = z.object({
   orderId: z.string().uuid(),

@@ -5,7 +5,6 @@ import {
   orderInput,
   orderTokenInput,
   paymentStatusInput,
-  trackInput,
   ziinaStartInput,
 } from "@/lib/orders-schema";
 
@@ -63,7 +62,9 @@ async function run(action: string, body: unknown, request: Request): Promise<unk
     case "order":
       return orders.findOrderByToken(orderTokenInput.parse(body));
     case "track-order":
-      return orders.lookupOrder(trackInput.parse(body));
+      // Retired: order number, phone and name do not prove who placed an order.
+      // Older site copies get "not found"; tracking uses the private order link.
+      return null;
     case "ziina-start":
       return orders.startZiina(ziinaStartInput.parse(body));
     case "ziina-refresh":

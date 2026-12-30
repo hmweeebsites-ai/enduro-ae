@@ -1,11 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PAYMENT_LABELS, STATUS_LABELS, useI18n } from "@/lib/i18n";
-import { trackOrder } from "@/lib/store-api";
+import { useI18n } from "@/lib/i18n";
+import { parseTrackingLink, readMyOrders, type OrderLink } from "@/lib/my-orders";
+import { settingsQuery, waLink } from "@/lib/store";
 
 export const Route = createFileRoute("/track")({
   head: () => ({
@@ -21,98 +22,93 @@ export const Route = createFileRoute("/track")({
   component: Track,
 });
 
-const FLOW = ["received", "confirmed", "preparing", "shipped", "out_for_delivery", "delivered"];
-
 function Track() {
-  const { t, lang } = useI18n();
-  const track = useServerFn(trackOrder);
-  const [num, setNum] = useState("");
-  const [phone, setPhone] = useState("");
-  const [name, setName] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [res, setRes] = useState<Awaited<ReturnType<typeof trackOrder>> | "none" | null>(null);
-  const L = (m: Record<string, [string, string]>, k: string) => m[k]?.[lang === "ar" ? 1 : 0] ?? k;
-  const go = async (e: React.FormEvent) => {
+  const { t } = useI18n();
+  const nav = useNavigate();
+  const { data: s } = useQuery(settingsQuery);
+  const [link, setLink] = useState("");
+  const [bad, setBad] = useState(false);
+  // Read after mount: saved orders exist only in this browser.
+  const [mine, setMine] = useState<OrderLink[]>([]);
+  useEffect(() => setMine(readMyOrders()), []);
+
+  const go = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!num || !phone || !name) return;
-    setBusy(true);
-    try {
-      setRes((await track({ data: { orderNumber: num, phone, name } })) ?? "none");
-    } finally {
-      setBusy(false);
-    }
+    const found = parseTrackingLink(link);
+    setBad(!found);
+    if (found) void nav({ to: "/order/$number", params: { number: found.number }, search: { t: found.token } });
   };
-  const o = res && res !== "none" ? res : null;
-  const idx = o ? FLOW.indexOf(o.status) : -1;
+  const wa = s?.whatsapp_number
+    ? waLink(s.whatsapp_number, "Hello, I would like an update on my ENDURO.AE order.")
+    : "";
+
   return (
     <div className="mx-auto max-w-xl px-4 py-20 md:px-8">
       <h1 className="text-5xl uppercase">{t("track_title")}</h1>
       <p className="mt-3 text-muted-foreground">{t("track_help")}</p>
+
+      {mine.length > 0 && (
+        <section className="mt-10">
+          <h2 className="eyebrow">Orders placed on this device</h2>
+          <ul className="mt-3 divide-y divide-border border-y border-border">
+            {mine.map((o) => (
+              <li key={o.number}>
+                <Link
+                  to="/order/$number"
+                  params={{ number: o.number }}
+                  search={{ t: o.token }}
+                  className="flex items-center justify-between py-4 font-semibold"
+                >
+                  <span dir="ltr">{o.number}</span>
+                  <span className="text-sm underline underline-offset-4">View status</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <form onSubmit={go} className="mt-10 grid gap-5">
         <div className="grid gap-2">
-          <Label htmlFor="n">{t("order_number")}</Label>
+          <Label htmlFor="link">Tracking link</Label>
           <Input
-            id="n"
+            id="link"
             dir="ltr"
-            placeholder="END-1001"
-            value={num}
-            onChange={(e) => setNum(e.target.value)}
+            inputMode="url"
+            placeholder="https://…/order/END-1001?t=…"
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            aria-invalid={bad}
+            aria-describedby="link-help"
             className="rounded-none"
           />
+          <p id="link-help" className="text-sm text-muted-foreground">
+            Paste the link you copied from your order confirmation page.
+          </p>
         </div>
-        <div className="grid gap-2">
-          <Label htmlFor="p">{t("mobile")}</Label>
-          <Input
-            id="p"
-            dir="ltr"
-            type="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            className="rounded-none"
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="nm">Full name used at checkout</Label>
-          <Input
-            id="nm"
-            autoComplete="given-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="rounded-none"
-          />
-        </div>
-        <Button disabled={busy} className="rounded-none uppercase tracking-widest">
+        <Button disabled={!link.trim()} className="rounded-none uppercase tracking-widest">
           {t("track_btn")}
         </Button>
       </form>
-      {res === "none" && <p className="mt-8 text-destructive">{t("not_found")}</p>}
-      {o && (
-        <div className="mt-10 bg-secondary p-6">
-          <p className="font-bold" dir="ltr">
-            {o.order_number}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("payment_status")}: {L(PAYMENT_LABELS, o.payment_status)}
-          </p>
-          {o.status === "cancelled" ? (
-            <p className="mt-6 font-bold text-destructive">{L(STATUS_LABELS, "cancelled")}</p>
-          ) : (
-            <ol className="mt-6 grid gap-3">
-              {FLOW.map((s, i) => (
-                <li
-                  key={s}
-                  className={`flex items-center gap-3 text-sm ${i <= idx ? "font-semibold" : "text-muted-foreground"}`}
-                >
-                  <span
-                    className={`h-3 w-3 rounded-full ${i <= idx ? "bg-primary" : "border border-border"}`}
-                  />
-                  {L(STATUS_LABELS, s)}
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
+      {bad && (
+        <p role="alert" className="mt-6 text-destructive">
+          That is not a tracking link. It should look like the example in the box above.
+        </p>
       )}
+
+      <p className="mt-10 text-sm text-muted-foreground">
+        Lost your link?{" "}
+        {wa ? (
+          <a href={wa} target="_blank" rel="noreferrer" className="underline">
+            {t("whatsapp_us")}
+          </a>
+        ) : (
+          <Link to="/contact" className="underline">
+            Contact us
+          </Link>
+        )}{" "}
+        with your order number and we will send you an update.
+      </p>
     </div>
   );
 }
