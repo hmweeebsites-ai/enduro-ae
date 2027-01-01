@@ -61,7 +61,7 @@ const dict = {
   emirate: ["Emirate", "الإمارة"],
   area: ["Delivery area", "منطقة التوصيل"],
   country: ["Country", "الدولة"],
-  city: ["City / Emirate", "المدينة / الإمارة"],
+  city: ["Emirate / Region", "الإمارة / المنطقة"],
   delivery_loading: ["Loading delivery options…", "جارٍ تحميل خيارات التوصيل…"],
   delivery_load_failed: ["Could not load delivery options.", "تعذر تحميل خيارات التوصيل."],
   no_delivery: ["Delivery is not available right now. Please contact us.", "التوصيل غير متاح حالياً. يرجى التواصل معنا."],
