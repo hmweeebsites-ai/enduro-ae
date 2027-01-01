@@ -30,3 +30,4 @@
 - [x] Checkout without a payment gateway: Online Payment always manual (WhatsApp link), new orders Pending / Unpaid; test customer-to-admin flow
 - [x] Payment Methods in Settings: switch Online Payment (WhatsApp link) and Cash on Delivery on/off; checkout and new orders follow it
 - [x] Shipping & Delivery: admin-managed countries, cities and areas with per-area fees; checkout country/city/area selectors
+- [x] Delivery Fees section: price per country and per region for the six GCC countries
